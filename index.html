@@ -3,9 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MechFrame 3D Lab — Break It to Learn How It Works</title>
+  <title>MechFrame 3D Lab — Break It to Learn How Machines Work</title>
+  <meta name="description" content="Free interactive 3D engineering lab by @MechFrame3D. Break machines in 1 tap to learn how train wheels, car airbags, and real 3D .glb models work with live X-Ray and slow-mo." />
+  <meta name="keywords" content="MechFrame 3D Lab, interactive 3D simulator, train wheel cone physics, car airbag 30ms, GLB 3D viewer, X-Ray 3D model, how stuff works 3D" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://mechframe-lab.github.io/" />
+  <meta property="og:title" content="MechFrame 3D Lab — Break It in 1 Tap" />
+  <meta property="og:description" content="Interactive 3D simulations for Train Axle Cone Physics, Car Airbag 30ms, and a private zero-upload .GLB 3D X-Ray Studio." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://mechframe-lab.github.io/" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -107,18 +116,28 @@
     </div>
   </header>
 
-  <!-- Experiment Tabs -->
-  <nav class="w-full px-3 sm:px-5 py-2 bg-[#080d16] border-b border-white/5 flex items-center gap-2 overflow-x-auto">
-    <button id="tab-train" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap bg-amber-400 text-slate-950 shadow">
-      01 · Train Axle Cone
-    </button>
-    <button id="tab-ship" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap glass text-slate-300 hover:text-white hover:bg-white/10">
-      02 · Container Ship Stability
-    </button>
-    <button id="tab-airbag" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap glass text-slate-300 hover:text-white hover:bg-white/10">
-      03 · Airbag 30ms
-    </button>
-    <span class="ml-auto text-[11px] text-slate-500 hidden md:inline whitespace-nowrap">Drag to rotate · Scroll to zoom</span>
+  <!-- Experiment Tabs + Live Search Bar -->
+  <nav class="relative w-full px-3 sm:px-5 py-2 bg-[#080d16] border-b border-white/5 flex flex-wrap items-center justify-between gap-2 z-30">
+    <div class="flex items-center gap-2 overflow-x-auto">
+      <button id="tab-train" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap bg-amber-400 text-slate-950 shadow">
+        01 · Train Axle Cone
+      </button>
+      <button id="tab-airbag" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap glass text-slate-300 hover:text-white hover:bg-white/10">
+        02 · Airbag 30ms
+      </button>
+      <button id="tab-human" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap glass text-slate-300 hover:text-white hover:bg-white/10">
+        03 · Human Body 3D
+      </button>
+    </div>
+
+    <div class="relative w-full sm:w-64 md:w-72">
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 focus-within:border-amber-400/60 transition">
+        <span class="text-xs text-slate-400">🔍</span>
+        <input id="search-input" type="search" placeholder="Search 3D demos (train, airbag)..." autocomplete="off"
+               class="w-full bg-transparent text-xs text-white placeholder-slate-400 outline-none" />
+      </div>
+      <div id="search-results" class="hidden absolute right-0 left-0 top-full mt-1.5 rounded-xl glass border border-white/15 shadow-2xl overflow-hidden z-50"></div>
+    </div>
   </nav>
 
   <!-- 3D Viewport -->
@@ -161,6 +180,39 @@
       <span id="ab-ms-val" class="text-amber-400">0 ms</span>
       <span class="text-slate-500">·</span>
       <span id="ab-phase-txt" class="text-slate-200">READY</span>
+    </div>
+
+    <!-- Automatic Human Anatomy Loading Overlay (No Upload Option) -->
+    <div id="glb-drop-overlay" class="hidden absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+      <div class="pointer-events-auto glass rounded-2xl border border-cyan-400/40 p-5 max-w-xs w-full text-center shadow-2xl">
+        <div class="text-xl mb-1">🫀</div>
+        <div id="glb-load-title" class="text-sm font-extrabold text-white">Loading Human Body 3D...</div>
+        <div class="w-full h-2 rounded-full bg-white/10 mt-3 overflow-hidden">
+          <div id="glb-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-amber-400 transition-all duration-150" style="width: 8%"></div>
+        </div>
+        <div id="glb-load-msg" class="text-[11px] text-slate-300 mt-2">Fetching 3d-vh-m-united.glb...</div>
+      </div>
+    </div>
+
+    <!-- Floating Layer Panel Toggle Button (Human Body 3D mode only) -->
+    <button id="btn-toggle-layers" type="button" class="hidden absolute top-12 left-3 px-2.5 py-1 rounded-lg glass border border-cyan-400/40 text-[10px] sm:text-xs font-bold text-cyan-300 hover:bg-white/10 transition">
+      🧬 Layers / Systems
+    </button>
+
+    <!-- Collapsible Anatomy Layer ON/OFF Drawer inside viewport -->
+    <div id="anatomy-layer-panel" class="hidden absolute top-20 left-3 bottom-12 w-60 sm:w-64 glass rounded-2xl border border-white/15 shadow-2xl flex flex-col overflow-hidden z-20">
+      <div class="px-3 py-2 border-b border-white/10 flex items-center justify-between gap-2">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">Body Systems</span>
+        <div class="flex items-center gap-1">
+          <button id="btn-layers-all" type="button" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold hover:bg-emerald-500/30">All</button>
+          <button id="btn-layers-none" type="button" class="px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 text-[10px] font-bold hover:bg-red-500/30">None</button>
+        </div>
+      </div>
+      <div class="px-2.5 py-2 border-b border-white/10">
+        <input id="layer-search-input" type="search" placeholder="Filter (nervous, heart, gut)..."
+               class="w-full px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] text-white placeholder-slate-400 outline-none focus:border-amber-400/60" />
+      </div>
+      <div id="layer-list" class="flex-1 overflow-y-auto px-2 py-1.5 space-y-1 text-[11px]"></div>
     </div>
 
     <!-- Big Danger Overlay Banner when Broken -->
@@ -270,6 +322,39 @@
       </div>
     </div>
 
+
+    <!-- Feedback: Like, Rate & Share Card -->
+    <div class="glass rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Like & Rate This Demo</div>
+          <div id="rate-status" class="text-[11px] text-slate-400 mt-0.5">Tap a star or like — saved on your device.</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Like Button -->
+        <button id="btn-like" type="button" class="px-3 py-1.5 rounded-xl glass border border-white/15 text-xs font-bold text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
+          <span id="like-icon">🤍</span>
+          <span id="like-label">Like</span>
+        </button>
+
+        <!-- 5-Star Rating -->
+        <div id="star-row" class="flex items-center gap-1 px-2.5 py-1 rounded-xl glass border border-white/10" role="group" aria-label="Rate this demo">
+          <button type="button" data-star="1" class="star-btn text-base leading-none text-slate-500 hover:text-amber-400 transition">★</button>
+          <button type="button" data-star="2" class="star-btn text-base leading-none text-slate-500 hover:text-amber-400 transition">★</button>
+          <button type="button" data-star="3" class="star-btn text-base leading-none text-slate-500 hover:text-amber-400 transition">★</button>
+          <button type="button" data-star="4" class="star-btn text-base leading-none text-slate-500 hover:text-amber-400 transition">★</button>
+          <button type="button" data-star="5" class="star-btn text-base leading-none text-slate-500 hover:text-amber-400 transition">★</button>
+        </div>
+
+        <!-- Copy Direct Demo Link -->
+        <button id="btn-share" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/40 text-xs font-bold text-amber-300 hover:bg-amber-400/25 transition">
+          🔗 Copy Link
+        </button>
+      </div>
+    </div>
+
   </main>
 
   <script>
@@ -288,7 +373,7 @@
         param: 100,             // train: speed, ship: wave roughness, airbag: slow-mo speed
         simTime: 0,
         showTrain: false,
-        quizAnswered: { train: null, ship: null, airbag: null }
+        quizAnswered: { train: null, ship: null, airbag: null, human: null }
       };
 
       const QUIZZES = {
@@ -312,6 +397,13 @@
           correct: 0,
           explainRight: 'Right! Vents let gas escape on contact so your head cushions softly instead of bouncing violently.',
           explainWrong: 'Actually the vents let gas escape on contact — a sealed bag acts like a hard wall and causes bounce!'
+        },
+        human: {
+          question: 'Which 3D file format runs fastest inside web browsers with textures?',
+          options: ['A) .GLB', 'B) .PSD'],
+          correct: 0,
+          explainRight: 'Correct! .GLB packs geometry, PBR materials, and textures into one compact web-ready file.',
+          explainWrong: 'Not .PSD (that is Photoshop). .GLB is the standard compact 3D web format!'
         }
       };
 
@@ -444,11 +536,16 @@
           if (preset === 'iso')   { orbit.desiredTheta = 0.72; orbit.desiredPhi = 1.05; orbit.desiredRadius = 14.5; }
           if (preset === 'top')   { orbit.desiredTheta = 0.02; orbit.desiredPhi = 0.22; orbit.desiredRadius = 17.0; }
           if (preset === 'close') { orbit.desiredTheta = 1.52; orbit.desiredPhi = 1.28; orbit.desiredRadius = 10.5; }
-        } else {
+        } else if (state.mode === 'airbag') {
           orbit.target.set(0.2, 1.35, 0);
           if (preset === 'iso')   { orbit.desiredTheta = 0.52; orbit.desiredPhi = 1.18; orbit.desiredRadius = 8.4; }
           if (preset === 'top')   { orbit.desiredTheta = 0.05; orbit.desiredPhi = 0.22; orbit.desiredRadius = 10.2; }
           if (preset === 'close') { orbit.desiredTheta = 1.38; orbit.desiredPhi = 1.28; orbit.desiredRadius = 5.4; }
+        } else {
+          orbit.target.set(0, 2.35, 0);
+          if (preset === 'iso')   { orbit.desiredTheta = 0.42; orbit.desiredPhi = 1.32; orbit.desiredRadius = 8.8; }
+          if (preset === 'top')   { orbit.desiredTheta = 0.02; orbit.desiredPhi = 0.18; orbit.desiredRadius = 9.8; }
+          if (preset === 'close') { orbit.desiredTheta = 0.18; orbit.desiredPhi = 1.36; orbit.desiredRadius = 4.6; }
         }
         document.querySelectorAll('.cam-btn').forEach(b => {
           b.classList.toggle('text-amber-300', b.dataset.cam === preset);
@@ -1504,6 +1601,297 @@
         }
       }
 
+
+      // ============================================================
+      // SCENE 4: HUMAN BODY 3D ATLAS (Fixed Auto-Load: ./3d-vh-m-united.glb + System Layer Toggles)
+      // ============================================================
+      const FIXED_HUMAN_GLB = './3d-vh-m-united.glb';
+      const humanGroup = new THREE.Group();
+      humanGroup.visible = false;
+      scene.add(humanGroup);
+
+      // Clean studio turntable disc + ring + grid
+      const studioDisc = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.6, 2.8, 0.14, 48),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.45, metalness: 0.55 })
+      );
+      studioDisc.position.y = -0.07;
+      humanGroup.add(studioDisc);
+
+      const studioRing = new THREE.Mesh(
+        new THREE.TorusGeometry(2.55, 0.024, 10, 64),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.7 })
+      );
+      studioRing.rotation.x = Math.PI / 2;
+      studioRing.position.y = 0.01;
+      humanGroup.add(studioRing);
+
+      const studioGrid = new THREE.GridHelper(16, 16, 0x26344b, 0x151e2c);
+      studioGrid.position.y = -0.15;
+      humanGroup.add(studioGrid);
+
+      const glbContainer = new THREE.Group();
+      humanGroup.add(glbContainer);
+
+      let glbLoaded = false;
+      let glbLoading = false;
+      let glbFileName = '3d-vh-m-united.glb';
+      let glbMeshCount = 0;
+      let glbTriCount = 0;
+      let layerPanelOpen = false;
+      const glbOriginalMats = [];
+      const glbLayers = []; // { key, label, category, meshes: [], visible: true }
+
+      function detectCategory(rawName) {
+        const n = (rawName || '').toLowerCase();
+        if (/nerv|brain|spinal|cord|cerebr|axon|neuron|optic|sciatic/.test(n)) return 'Nervous System';
+        if (/digest|stomach|intestin|colon|liver|pancrea|esophag|bowel|rectum|gall|duoden|spleen|gi/.test(n)) return 'Digestive System';
+        if (/heart|arter|vein|aort|vascul|circulat|coronar|ventric|atrium|cardiac|blood/.test(n)) return 'Heart & Blood';
+        if (/lung|trachea|bronch|respir|larynx|pleura|diaphragm/.test(n)) return 'Lungs & Breath';
+        if (/bone|skull|rib|spine|vertebr|femur|pelv|clavicl|skelet|sternum|tibia|fibula|humer|radius|ulna|jaw|mandib/.test(n)) return 'Skeleton';
+        if (/muscl|bicep|tricep|quad|deltoid|pector|abdom|glute|tendon/.test(n)) return 'Muscles';
+        if (/kidney|bladder|ureter|renal|urin/.test(n)) return 'Urinary / Renal';
+        if (/skin|integument|outer|body|epiderm|surface/.test(n)) return 'Skin / Outer';
+        return 'Organs & Parts';
+      }
+
+      function prettyLabel(name) {
+        return (name || 'Unnamed Part')
+          .replace(/^VH_M_/i, '')
+          .replace(/[_-]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 32);
+      }
+
+      function renderLayerPanel() {
+        const listEl = document.getElementById('layer-list');
+        if (!listEl) return;
+        const filterEl = document.getElementById('layer-search-input');
+        const q = filterEl ? filterEl.value.trim().toLowerCase() : '';
+
+        if (!glbLoaded || glbLayers.length === 0) {
+          listEl.innerHTML = '<div class="text-[11px] text-slate-400 p-2">Layers will appear once the 3D model loads.</div>';
+          return;
+        }
+
+        // Group by system category so users can toggle Nervous / Digestive / Skeleton in 1 tap!
+        const grouped = {};
+        glbLayers.forEach((layer, idx) => {
+          if (q && !layer.label.toLowerCase().includes(q) && !layer.category.toLowerCase().includes(q)) return;
+          if (!grouped[layer.category]) grouped[layer.category] = [];
+          grouped[layer.category].push({ layer, idx });
+        });
+
+        const cats = Object.keys(grouped).sort();
+        if (cats.length === 0) {
+          listEl.innerHTML = '<div class="text-[11px] text-slate-400 p-2">No matching layer found.</div>';
+          return;
+        }
+
+        listEl.innerHTML = cats.map(cat => {
+          const items = grouped[cat];
+          const allOn = items.every(x => x.layer.visible);
+          const catHtml = `
+            <div class="mb-2">
+              <button type="button" data-cat-toggle="${cat}" class="w-full flex items-center justify-between px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-left font-bold text-amber-300 text-[10px] uppercase tracking-wider mb-1">
+                <span>${cat} (${items.length})</span>
+                <span class="${allOn ? 'text-emerald-300' : 'text-slate-400'}">${allOn ? 'ON' : 'MIX'}</span>
+              </button>
+              <div class="space-y-0.5 pl-1">
+                ${items.map(({ layer, idx }) => `
+                  <label class="flex items-center gap-2 px-1.5 py-1 rounded hover:bg-white/10 cursor-pointer">
+                    <input type="checkbox" data-layer-idx="${idx}" ${layer.visible ? 'checked' : ''} class="accent-amber-400 rounded" />
+                    <span class="truncate text-slate-200">${layer.label}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          `;
+          return catHtml;
+        }).join('');
+
+        // Bind category-level ON/OFF buttons
+        listEl.querySelectorAll('button[data-cat-toggle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const cat = btn.dataset.catToggle;
+            const catItems = glbLayers.filter(l => l.category === cat);
+            const turnOn = !catItems.every(l => l.visible);
+            catItems.forEach(l => {
+              l.visible = turnOn;
+              l.meshes.forEach(m => { m.visible = turnOn; });
+            });
+            playClickTone(turnOn ? 560 : 320, 0.06);
+            renderLayerPanel();
+          });
+        });
+
+        // Bind individual organ/part checkboxes
+        listEl.querySelectorAll('input[data-layer-idx]').forEach(chk => {
+          chk.addEventListener('change', (e) => {
+            const idx = Number(e.target.dataset.layerIdx);
+            const layer = glbLayers[idx];
+            if (!layer) return;
+            layer.visible = e.target.checked;
+            layer.meshes.forEach(m => { m.visible = layer.visible; });
+            playClickTone(layer.visible ? 600 : 340, 0.04);
+            renderLayerPanel();
+          });
+        });
+      }
+
+      function applyGLBEffects() {
+        const xrayRatio = state.xray / 100;
+        const opacity = Math.max(0.14, 1.0 - xrayRatio * 0.80);
+        const wire = state.broken;
+        glbOriginalMats.forEach(entry => {
+          const m = entry.mat;
+          if (!m) return;
+          if (typeof m.transparent !== 'undefined') {
+            m.transparent = entry.wasTransparent || xrayRatio > 0;
+            m.opacity = xrayRatio > 0 ? opacity : entry.wasOpacity;
+          }
+          if (typeof m.wireframe !== 'undefined') {
+            m.wireframe = wire;
+          }
+        });
+      }
+
+      function loadFixedHumanModel() {
+        if (glbLoaded || glbLoading) return;
+        const msgEl = document.getElementById('glb-load-msg');
+        const titleEl = document.getElementById('glb-load-title');
+        const barEl = document.getElementById('glb-progress-bar');
+
+        if (typeof THREE.GLTFLoader === 'undefined') {
+          if (titleEl) titleEl.textContent = '3D Loader Unavailable';
+          if (msgEl) msgEl.textContent = 'Check your internet connection and refresh.';
+          return;
+        }
+
+        glbLoading = true;
+        if (titleEl) titleEl.textContent = 'Loading Human Body 3D...';
+        if (msgEl) msgEl.textContent = 'Fetching 3d-vh-m-united.glb...';
+        if (barEl) barEl.style.width = '12%';
+
+        const loader = new THREE.GLTFLoader();
+        loader.load(
+          FIXED_HUMAN_GLB,
+          (gltf) => {
+            while (glbContainer.children.length > 0) glbContainer.remove(glbContainer.children[0]);
+            glbOriginalMats.length = 0;
+            glbLayers.length = 0;
+
+            const model = gltf.scene;
+            const box = new THREE.Box3().setFromObject(model);
+            const size = new THREE.Vector3();
+            const center = new THREE.Vector3();
+            box.getSize(size);
+            box.getCenter(center);
+            const maxDim = Math.max(size.x, size.y, size.z) || 1;
+            const scale = 4.6 / maxDim;
+            model.scale.setScalar(scale);
+            model.position.set(
+              -center.x * scale,
+              (-box.min.y) * scale,
+              -center.z * scale
+            );
+
+            let meshes = 0;
+            let tris = 0;
+            const layerMap = new Map();
+
+            model.traverse(child => {
+              if (child.isMesh) {
+                meshes++;
+                const geo = child.geometry;
+                if (geo) {
+                  if (geo.index) tris += Math.floor(geo.index.count / 3);
+                  else if (geo.attributes && geo.attributes.position) tris += Math.floor(geo.attributes.position.count / 3);
+                }
+
+                // Clone material per mesh so X-Ray/wireframe works cleanly
+                const rawMats = Array.isArray(child.material) ? child.material : [child.material];
+                rawMats.forEach(m => {
+                  if (m && !glbOriginalMats.some(e => e.mat === m)) {
+                    glbOriginalMats.push({
+                      mat: m,
+                      wasTransparent: Boolean(m.transparent),
+                      wasOpacity: typeof m.opacity === 'number' ? m.opacity : 1.0
+                    });
+                  }
+                });
+
+                const rawName = child.name || (child.parent && child.parent.name) || ('Part ' + meshes);
+                const key = rawName.trim();
+                if (!layerMap.has(key)) {
+                  layerMap.set(key, {
+                    key,
+                    label: prettyLabel(rawName),
+                    category: detectCategory(rawName),
+                    meshes: [],
+                    visible: true
+                  });
+                }
+                layerMap.get(key).meshes.push(child);
+              }
+            });
+
+            layerMap.forEach(v => glbLayers.push(v));
+            glbContainer.add(model);
+            glbLoaded = true;
+            glbLoading = false;
+            glbMeshCount = meshes;
+            glbTriCount = tris;
+            applyGLBEffects();
+            renderLayerPanel();
+            orbit.target.set(0, 2.25, 0);
+            orbit.desiredRadius = 7.6;
+            orbit.desiredPhi = 1.28;
+            orbit.desiredTheta = 0.25;
+            syncUI();
+          },
+          (xhr) => {
+            if (xhr && xhr.lengthComputable && barEl && msgEl) {
+              const pct = Math.min(99, Math.round((xhr.loaded / xhr.total) * 100));
+              barEl.style.width = pct + '%';
+              msgEl.textContent = `Downloading model... ${pct}%`;
+            }
+          },
+          () => {
+            glbLoading = false;
+            if (titleEl) titleEl.textContent = 'Model File Not Found';
+            if (msgEl) msgEl.innerHTML = 'Make sure <strong class="text-amber-300">3d-vh-m-united.glb</strong> is uploaded in the same GitHub folder as <code class="text-cyan-300">index.html</code>.';
+            if (barEl) barEl.style.width = '100%';
+          }
+        );
+      }
+
+      // Wire Layer Panel controls safely using document.getElementById
+      const toggleLayersBtn = document.getElementById('btn-toggle-layers');
+      const layerPanelEl = document.getElementById('anatomy-layer-panel');
+      if (toggleLayersBtn && layerPanelEl) {
+        toggleLayersBtn.addEventListener('click', () => {
+          layerPanelOpen = !layerPanelOpen;
+          layerPanelEl.classList.toggle('hidden', !layerPanelOpen);
+          playClickTone(layerPanelOpen ? 540 : 380, 0.06);
+        });
+      }
+      const allBtn = document.getElementById('btn-layers-all');
+      if (allBtn) allBtn.addEventListener('click', () => {
+        glbLayers.forEach(l => { l.visible = true; l.meshes.forEach(m => { m.visible = true; }); });
+        playClickTone(600, 0.06);
+        renderLayerPanel();
+      });
+      const noneBtn = document.getElementById('btn-layers-none');
+      if (noneBtn) noneBtn.addEventListener('click', () => {
+        glbLayers.forEach(l => { l.visible = false; l.meshes.forEach(m => { m.visible = false; }); });
+        playClickTone(280, 0.06);
+        renderLayerPanel();
+      });
+      const layerSearchEl = document.getElementById('layer-search-input');
+      if (layerSearchEl) layerSearchEl.addEventListener('input', renderLayerPanel);
+
       // ============================================================
       // UI BINDINGS & RENDER SYNC
       // ============================================================
@@ -1513,22 +1901,27 @@
         const isTrain = state.mode === 'train';
         const isShip = state.mode === 'ship';
         const isAirbag = state.mode === 'airbag';
+        const isHuman = state.mode === 'human';
 
         // Tabs
         el('tab-train').className = isTrain
           ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap bg-amber-400 text-slate-950 shadow'
           : 'px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap glass text-slate-300 hover:text-white hover:bg-white/10';
-        el('tab-ship').className = isShip
-          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap bg-amber-400 text-slate-950 shadow'
-          : 'px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap glass text-slate-300 hover:text-white hover:bg-white/10';
+        if (el('tab-ship')) { el('tab-ship').className = 'hidden'; }
         el('tab-airbag').className = isAirbag
           ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap bg-amber-400 text-slate-950 shadow'
           : 'px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap glass text-slate-300 hover:text-white hover:bg-white/10';
+        if (el('tab-human')) {
+          el('tab-human').className = isHuman
+            ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap bg-amber-400 text-slate-950 shadow'
+            : 'px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap glass text-slate-300 hover:text-white hover:bg-white/10';
+        }
 
         // Scene visibility
         trainGroup.visible = isTrain;
-        shipGroup.visible = isShip;
+        shipGroup.visible = false;
         airbagGroup.visible = isAirbag;
+        humanGroup.visible = isHuman;
 
         // Normal vs Break It buttons
         el('btn-normal').className = !state.broken
@@ -1654,7 +2047,7 @@
             el('stat4-val').className = 'text-base font-extrabold text-red-400 mt-1';
             el('stat4-sub').textContent = 'Critical tilt';
           }
-        } else {
+        } else if (isAirbag) {
           // AIRBAG 30ms UI
           el('status-text').textContent = state.broken
             ? 'NO VENTS · ROCK-HARD BOUNCE'
@@ -1708,6 +2101,45 @@
             bagMat.color.setHex(0xfecaca);
             gasMat.color.setHex(0xef4444);
           }
+        } else {
+          // HUMAN BODY 3D ATLAS UI (Fixed Model + System Layer ON/OFF)
+          if (!glbLoaded && !glbLoading) loadFixedHumanModel();
+          el('status-text').textContent = glbLoaded
+            ? (state.broken ? 'WIREFRAME MESH · HUMAN ATLAS' : 'HUMAN BODY 3D ATLAS')
+            : 'LOADING HUMAN BODY 3D...';
+          breakBanner.textContent = '🕸 WIREFRAME X-RAY MESH ACTIVE';
+          breakBanner.classList.toggle('hidden', !state.broken || !glbLoaded);
+
+          el('scene-legend').innerHTML = `
+            <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-cyan-400"></i> Toggle Systems in Layers</span>
+            <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-400"></i> X-Ray &amp; Rotate</span>
+          `;
+
+          el('exp-title').textContent = 'Interactive Human Body 3D Atlas';
+          el('exp-subtitle').innerHTML = 'Powered by the NIH Visible Human <strong>3d-vh-m-united.glb</strong> model. Open <strong class="text-cyan-300">Layers / Systems</strong> to turn Nervous, Digestive, Skeleton &amp; Organs ON/OFF.';
+          el('xray-hint').textContent = 'Slide to fade outer skin and layers transparently to inspect organs inside.';
+          el('param-label').textContent = '🔄 Auto-Rotate Speed';
+          el('param-val').textContent = ((state.param / 100) * 0.8).toFixed(1) + '×';
+          el('param-hint').textContent = 'Adjust turntable rotation speed or drag freely with mouse/touch.';
+          el('aha-text').innerHTML = 'Click <strong>Layers / Systems</strong> on the top-left to isolate or hide individual body systems like the <strong>Nervous System</strong>, <strong>Digestive System</strong>, <strong>Heart</strong>, <strong>Lungs</strong>, or <strong>Skeleton</strong>—and use <strong>Break It</strong> for wireframe topology!';
+
+          el('stat1-label').textContent = 'Atlas Model';
+          el('stat2-label').textContent = 'Body Layers';
+          el('stat3-label').textContent = 'Triangles';
+          el('stat4-label').textContent = 'View Mode';
+
+          el('stat1-val').textContent = glbLoaded ? 'READY' : 'LOADING';
+          el('stat1-val').className = `text-xl font-extrabold mt-1 ${glbLoaded ? 'text-emerald-400' : 'text-amber-400'}`;
+          el('stat1-sub').textContent = '3d-vh-m-united.glb';
+          el('stat2-val').textContent = glbLoaded ? String(glbLayers.length) : '—';
+          el('stat2-val').className = 'text-xl font-extrabold text-cyan-400 mt-1';
+          el('stat2-sub').textContent = 'Toggleable parts';
+          el('stat3-val').textContent = glbLoaded ? (glbTriCount > 1000 ? (glbTriCount / 1000).toFixed(1) + 'K' : String(glbTriCount)) : '—';
+          el('stat3-val').className = 'text-xl font-extrabold text-amber-400 mt-1';
+          el('stat3-sub').textContent = '3D polygons';
+          el('stat4-val').textContent = state.broken ? 'WIREFRAME' : 'SOLID 3D';
+          el('stat4-val').className = `text-base font-extrabold mt-1 ${state.broken ? 'text-red-400' : 'text-emerald-400'}`;
+          el('stat4-sub').textContent = state.broken ? 'Mesh topology' : 'Anatomical PBR';
         }
 
         // X-Ray visual update
@@ -1730,6 +2162,10 @@
         wallMat.opacity = 0.92 - xrayRatio * 0.72;
         bagMat.opacity = 0.94 - xrayRatio * 0.44;
         seamMat.opacity = 0.90 - xrayRatio * 0.44;
+        if (el('glb-drop-overlay')) el('glb-drop-overlay').classList.toggle('hidden', !isHuman || glbLoaded);
+        if (el('btn-toggle-layers')) el('btn-toggle-layers').classList.toggle('hidden', !isHuman || !glbLoaded);
+        if (el('anatomy-layer-panel')) el('anatomy-layer-panel').classList.toggle('hidden', !isHuman || !glbLoaded || !layerPanelOpen);
+        if (isHuman && glbLoaded) applyGLBEffects();
         el('ab-timer-pill').classList.toggle('hidden', !isAirbag);
         el('btn-snap-wheel').classList.toggle('hidden', !isTrain || !wheelDrag.customPlaced);
         el('btn-train-body').classList.toggle('hidden', !isTrain);
@@ -1796,8 +2232,9 @@
         applyCameraPreset('iso');
         playClickTone(440, 0.08);
         syncUI();
+        if (typeof syncFeedbackUI === 'function') syncFeedbackUI();
       });
-      el('tab-ship').addEventListener('click', () => {
+      if (el('tab-ship')) el('tab-ship').addEventListener('click', () => {
         state.mode = 'ship';
         state.broken = false;
         applyCameraPreset('iso');
@@ -1811,7 +2248,18 @@
         applyCameraPreset('iso');
         playClickTone(523, 0.08);
         syncUI();
+        if (typeof syncFeedbackUI === 'function') syncFeedbackUI();
       });
+      if (el('tab-human')) {
+        el('tab-human').addEventListener('click', () => {
+          state.mode = 'human';
+          state.broken = false;
+          applyCameraPreset('iso');
+          playClickTone(480, 0.08);
+          syncUI();
+          if (typeof syncFeedbackUI === 'function') syncFeedbackUI();
+        });
+      }
       el('btn-normal').addEventListener('click', () => {
         state.broken = false;
         playClickTone(523, 0.1);
@@ -1868,9 +2316,188 @@
         camera.updateProjectionMatrix();
       }
       window.addEventListener('resize', resizeRenderer);
+      window.addEventListener('load', () => { resizeRenderer(); applyCameraPreset('iso'); syncUI(); });
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => resizeRenderer()).observe(wrap);
+      }
+
+      // Direct link support: https://mechframe-lab.github.io/?demo=airbag or #airbag
+      const urlParams = new URLSearchParams(window.location.search);
+      const hashMode = (window.location.hash || '').replace('#', '').toLowerCase();
+      const reqMode = (urlParams.get('demo') || hashMode || '').toLowerCase();
+      if (reqMode === 'airbag') { state.mode = 'airbag'; }
+      else if (reqMode === 'human' || reqMode === 'body' || reqMode === 'studio' || reqMode === 'glb' || reqMode === 'anatomy') { state.mode = 'human'; }
+      else { state.mode = 'train'; }
+
+      // Per-demo Like & 5-Star Rating (localStorage, safe try/catch)
+      const feedbackKey = (m) => 'mf3d_fb_' + m;
+      function loadFeedback(m) {
+        try {
+          const raw = localStorage.getItem(feedbackKey(m));
+          return raw ? JSON.parse(raw) : { liked: false, stars: 0 };
+        } catch (e) {
+          return { liked: false, stars: 0 };
+        }
+      }
+      function saveFeedback(m, fb) {
+        try { localStorage.setItem(feedbackKey(m), JSON.stringify(fb)); } catch (e) {}
+      }
+      function syncFeedbackUI() {
+        const fb = loadFeedback(state.mode);
+        const likeBtn = el('btn-like');
+        if (likeBtn) {
+          el('like-icon').textContent = fb.liked ? '❤️' : '🤍';
+          el('like-label').textContent = fb.liked ? 'Liked!' : 'Like';
+          likeBtn.className = fb.liked
+            ? 'px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/50 text-xs font-bold text-rose-200 transition flex items-center gap-1.5'
+            : 'px-3 py-1.5 rounded-xl glass border border-white/15 text-xs font-bold text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5';
+        }
+        document.querySelectorAll('.star-btn').forEach(btn => {
+          const s = Number(btn.dataset.star);
+          btn.className = s <= fb.stars
+            ? 'star-btn text-base leading-none text-amber-400 transition'
+            : 'star-btn text-base leading-none text-slate-500 hover:text-amber-400 transition';
+        });
+        const statusEl = el('rate-status');
+        if (statusEl) {
+          if (fb.stars > 0 && fb.liked) statusEl.textContent = `Thanks! You liked & rated this ${fb.stars}/5 ★`;
+          else if (fb.stars > 0) statusEl.textContent = `Thanks! You rated this ${fb.stars}/5 ★`;
+          else if (fb.liked) statusEl.textContent = 'Thanks for the like! Tap a star to rate too.';
+          else statusEl.textContent = 'Tap a star or like — saved on your device.';
+        }
+      }
+      if (el('btn-like')) {
+        el('btn-like').addEventListener('click', () => {
+          const fb = loadFeedback(state.mode);
+          fb.liked = !fb.liked;
+          saveFeedback(state.mode, fb);
+          playClickTone(fb.liked ? 660 : 340, 0.09);
+          syncFeedbackUI();
+
+        });
+      }
+      document.querySelectorAll('.star-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const fb = loadFeedback(state.mode);
+          fb.stars = Number(btn.dataset.star);
+          saveFeedback(state.mode, fb);
+          playClickTone(520 + fb.stars * 55, 0.09);
+          syncFeedbackUI();
+        });
+      });
+      if (el('btn-share')) {
+        el('btn-share').addEventListener('click', () => {
+          const shareUrl = window.location.origin + window.location.pathname + '?demo=' + state.mode;
+          const done = () => {
+            el('btn-share').textContent = '✓ Copied!';
+            setTimeout(() => { el('btn-share').textContent = '🔗 Copy Link'; }, 1800);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareUrl).then(done).catch(() => done());
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = shareUrl;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            done();
+          }
+          playClickTone(587, 0.07);
+        });
+      }
+
       resizeRenderer();
       applyCameraPreset('iso');
       syncUI();
+      syncFeedbackUI();
+
+      // Live Search Registry (add future demos here to make them instantly searchable!)
+      const SEARCH_DEMOS = [
+        {
+          id: 'train',
+          title: '01 · Train Axle Cone',
+          subtitle: 'Steel wheelset, curves, sparks & 8-wheel coach',
+          keywords: 'train wheel axle cone rail patri track curve spark bogie railway steel'
+        },
+        {
+          id: 'airbag',
+          title: '02 · Airbag 30ms',
+          subtitle: 'Crash sensor, 300 km/h nitrogen & vent holes',
+          keywords: 'airbag car crash safety 30ms nitrogen vent dummy steering wheel bounce'
+        },
+        {
+          id: 'human',
+          title: '03 · Human Body 3D',
+          subtitle: 'Toggle Nervous, Digestive, Heart, Lungs & Skeleton layers',
+          keywords: 'human body anatomy nervous digestive skeleton heart lungs brain blood organs layers'
+        }
+      ];
+
+      const searchInput = el('search-input');
+      const searchResults = el('search-results');
+
+      function openDemoById(id) {
+        state.mode = id;
+        state.broken = false;
+        if (id === 'airbag') state.simTime = 0;
+        applyCameraPreset('iso');
+        playClickTone(523, 0.08);
+        syncUI();
+        if (typeof syncFeedbackUI === 'function') syncFeedbackUI();
+        if (searchResults) searchResults.classList.add('hidden');
+        if (searchInput) searchInput.value = '';
+      }
+
+      function renderSearchResults(query) {
+        if (!searchResults) return;
+        const q = (query || '').trim().toLowerCase();
+        if (!q) {
+          searchResults.classList.add('hidden');
+          return;
+        }
+        const matches = SEARCH_DEMOS.filter(d =>
+          d.title.toLowerCase().includes(q) ||
+          d.subtitle.toLowerCase().includes(q) ||
+          d.keywords.toLowerCase().includes(q)
+        );
+        if (matches.length === 0) {
+          searchResults.innerHTML = `<div class="px-3 py-2.5 text-xs text-slate-300">No 3D demo for "<span class="text-amber-300 font-semibold">${q.replace(/[<>]/g, '')}</span>" yet.<div class="text-[10px] text-slate-400 mt-0.5">Coming soon on @MechFrame3D!</div></div>`;
+        } else {
+          searchResults.innerHTML = matches.map(d => `
+            <button type="button" data-demo-id="${d.id}" class="w-full text-left px-3 py-2.5 hover:bg-white/10 transition border-b border-white/5 last:border-0">
+              <div class="text-xs font-bold text-white">${d.title}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${d.subtitle}</div>
+            </button>
+          `).join('');
+          searchResults.querySelectorAll('button[data-demo-id]').forEach(btn => {
+            btn.addEventListener('pointerdown', (ev) => { ev.preventDefault(); openDemoById(btn.dataset.demoId); });
+            btn.addEventListener('click', () => openDemoById(btn.dataset.demoId));
+          });
+        }
+        searchResults.classList.remove('hidden');
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => renderSearchResults(e.target.value));
+        searchInput.addEventListener('focus', (e) => {
+          if (e.target.value.trim()) renderSearchResults(e.target.value);
+        });
+        searchInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            const firstBtn = searchResults && searchResults.querySelector('button[data-demo-id]');
+            if (firstBtn) openDemoById(firstBtn.dataset.demoId);
+          } else if (e.key === 'Escape') {
+            if (searchResults) searchResults.classList.add('hidden');
+          }
+        });
+        document.addEventListener('click', (e) => {
+          if (searchResults && !e.target.closest('#search-input') && !e.target.closest('#search-results')) {
+            searchResults.classList.add('hidden');
+          }
+        });
+      }
+
 
       // ============================================================
       // MAIN ANIMATION LOOP
@@ -1900,7 +2527,7 @@
         lastTs = ts;
 
         if (!state.paused) {
-          const factor = (state.mode === 'train' || state.mode === 'airbag') ? (state.param / 100) : 1.0;
+          const factor = (state.mode === 'train' || state.mode === 'airbag' || state.mode === 'human') ? (state.param / 100) : 1.0;
           state.simTime += dt * factor;
         }
         updateContinuousAudio(dt);
@@ -2128,6 +2755,14 @@
             }
           }
           gasGeo.attributes.position.needsUpdate = true;
+        }
+
+        // Animate Real 3D .GLB Studio Turntable
+        if (state.mode === 'human') {
+          if (glbLoaded && !state.paused) {
+            glbContainer.rotation.y += dt * 0.35 * (state.param / 100);
+          }
+          studioRing.rotation.z = state.simTime * 0.25;
         }
 
         updateCamera();
