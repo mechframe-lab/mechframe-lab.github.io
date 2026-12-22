@@ -12,6 +12,13 @@
   <meta property="og:description" content="Interactive 3D simulations for Train Axle Cone Physics, Car Airbag 30ms, and a private zero-upload .GLB 3D X-Ray Studio." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://mechframe-lab.github.io/" />
+  <link rel="dns-prefetch" href="https://cdn.humanatlas.io" />
+  <link rel="preconnect" href="https://cdn.humanatlas.io" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -110,9 +117,6 @@
         <span id="sound-icon">🔇</span>
         <span class="hidden sm:inline" id="sound-label">SFX Off</span>
       </button>
-      <button id="btn-play" type="button" class="px-2.5 py-1.5 rounded-lg glass text-xs font-semibold text-amber-300 hover:bg-white/10 transition" title="Play or pause simulation">
-        ⏸ Pause
-      </button>
     </div>
   </header>
 
@@ -120,10 +124,10 @@
   <nav class="relative w-full px-3 sm:px-5 py-2 bg-[#080d16] border-b border-white/5 flex flex-wrap items-center justify-between gap-2 z-30">
     <div class="flex items-center gap-2 overflow-x-auto">
       <button id="tab-train" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap bg-amber-400 text-slate-950 shadow">
-        01 · Train Axle Cone
+        01 · Train Wheel 3D
       </button>
       <button id="tab-airbag" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap glass text-slate-300 hover:text-white hover:bg-white/10">
-        02 · Airbag 30ms
+        02 · Car Airbag 3D
       </button>
       <button id="tab-human" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap glass text-slate-300 hover:text-white hover:bg-white/10">
         03 · Human Body 3D
@@ -150,11 +154,17 @@
       <span id="status-text" class="text-[11px] sm:text-xs font-bold text-white truncate">CONED WHEELS · SELF-CENTERING</span>
     </div>
 
-    <!-- Floating Top Right Camera Presets -->
-    <div class="absolute top-3 right-3 flex flex-col sm:flex-row gap-1">
-      <button data-cam="iso" type="button" class="cam-btn px-2 py-1 rounded-md glass text-[10px] font-semibold text-amber-300 hover:bg-white/10">3/4</button>
-      <button data-cam="top" type="button" class="cam-btn px-2 py-1 rounded-md glass text-[10px] font-semibold text-slate-200 hover:bg-white/10">Top</button>
-      <button data-cam="close" type="button" class="cam-btn px-2 py-1 rounded-md glass text-[10px] font-semibold text-slate-200 hover:bg-white/10">Close</button>
+    <!-- Floating Top Right Camera Presets + Mobile Zoom Buttons -->
+    <div class="absolute top-3 right-3 flex flex-col sm:flex-row gap-1 items-end sm:items-center">
+      <div class="flex gap-1">
+        <button data-cam="iso" type="button" class="cam-btn px-2 py-1 rounded-md glass text-[10px] font-semibold text-amber-300 hover:bg-white/10">3/4</button>
+        <button data-cam="top" type="button" class="cam-btn px-2 py-1 rounded-md glass text-[10px] font-semibold text-slate-200 hover:bg-white/10">Top</button>
+        <button data-cam="close" type="button" class="cam-btn px-2 py-1 rounded-md glass text-[10px] font-semibold text-slate-200 hover:bg-white/10">Close</button>
+      </div>
+      <div class="flex gap-1">
+        <button id="btn-zoom-in" type="button" aria-label="Zoom in" class="px-2 py-1 rounded-md glass text-xs font-extrabold text-white hover:bg-white/15 leading-none">+</button>
+        <button id="btn-zoom-out" type="button" aria-label="Zoom out" class="px-2 py-1 rounded-md glass text-xs font-extrabold text-white hover:bg-white/15 leading-none">−</button>
+      </div>
     </div>
 
     <!-- Floating Drag-Wheel Controls (Train mode only) -->
@@ -163,7 +173,7 @@
     </button>
 
     <!-- Floating Bottom Legend Pill -->
-    <div id="scene-legend" class="absolute bottom-3 left-3 glass rounded-lg px-2.5 py-1 text-[10px] sm:text-[11px] text-slate-200 flex flex-wrap items-center gap-x-3 gap-y-1 max-w-[calc(100%-24px)]">
+    <div id="scene-legend" class="absolute bottom-3 left-3 glass rounded-lg px-2.5 py-1 text-[10px] sm:text-[11px] text-slate-200 flex flex-wrap items-center gap-x-3 gap-y-1 max-w-[calc(100%-116px)]">
       <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-400"></i> Big Inner Radius</span>
       <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-cyan-400"></i> Small Outer Radius</span>
             <span class="text-amber-300 font-semibold">· Grab wheel to drag!</span>
@@ -182,15 +192,18 @@
       <span id="ab-phase-txt" class="text-slate-200">READY</span>
     </div>
 
-    <!-- Automatic Human Anatomy Loading Overlay (No Upload Option) -->
+    <!-- Human Anatomy On-Demand Loading Overlay (Saves Mobile Data) -->
     <div id="glb-drop-overlay" class="hidden absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
       <div class="pointer-events-auto glass rounded-2xl border border-cyan-400/40 p-5 max-w-xs w-full text-center shadow-2xl">
-        <div class="text-xl mb-1">🫀</div>
-        <div id="glb-load-title" class="text-sm font-extrabold text-white">Loading Human Body 3D...</div>
-        <div class="w-full h-2 rounded-full bg-white/10 mt-3 overflow-hidden">
-          <div id="glb-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-amber-400 transition-all duration-150" style="width: 8%"></div>
+        <div class="text-2xl mb-1">🫀</div>
+        <div id="glb-load-title" class="text-sm font-extrabold text-white">Human Body 3D Atlas</div>
+        <div id="glb-progress-wrap" class="hidden w-full h-2 rounded-full bg-white/10 mt-3 overflow-hidden">
+          <div id="glb-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-amber-400 transition-all duration-150" style="width: 0%"></div>
         </div>
-        <div id="glb-load-msg" class="text-[11px] text-slate-300 mt-2">Fetching 3d-vh-m-united.glb...</div>
+        <div id="glb-load-msg" class="text-[11px] text-slate-300 mt-2">Full NIH organ model. Saved in browser cache after first load.</div>
+        <button id="btn-load-human" type="button" class="mt-3 w-full px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-lg transition">
+          Load
+        </button>
       </div>
     </div>
 
@@ -219,6 +232,11 @@
     <div id="break-banner" class="hidden absolute bottom-12 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-red-600/90 border border-red-300/60 text-white text-xs font-extrabold tracking-wide shadow-lg whitespace-nowrap">
       ⚠ WHEEL SKID + SPARKS!
     </div>
+
+    <!-- Floating Bottom Right Play / Pause Button -->
+    <button id="btn-play" type="button" class="absolute bottom-3 right-3 z-20 px-3 py-1.5 rounded-lg glass border border-amber-400/40 text-xs font-bold text-amber-300 hover:bg-white/15 shadow-lg transition flex items-center gap-1" title="Play or pause simulation">
+      ⏸ Pause
+    </button>
   </section>
 
   <!-- Main Interactive Control Panel -->
@@ -265,6 +283,15 @@
           </div>
           <input id="slider-param" type="range" min="20" max="200" value="100" />
           <p class="text-[11px] text-slate-400 mt-1" id="param-hint">Slow down to 0.2× to study the wheel shift or speed up to test stress.</p>
+        </div>
+
+        <div id="seat-slider-wrap" class="hidden pt-1 border-t border-white/10">
+          <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+            <span class="text-slate-200">💺 Seat Slide (Forward / Back)</span>
+            <span id="seat-val" class="text-emerald-400 font-bold">Optimal (35 cm)</span>
+          </div>
+          <input id="slider-seat" type="range" min="100" max="225" value="148" />
+          <p class="text-[11px] text-slate-400 mt-1" id="seat-hint">Slide the driver seat closer to the steering wheel or farther back to test airbag safety.</p>
         </div>
       </div>
 
@@ -373,6 +400,7 @@
         param: 100,             // train: speed, ship: wave roughness, airbag: slow-mo speed
         simTime: 0,
         showTrain: false,
+        seatX: 1.48,
         quizAnswered: { train: null, ship: null, airbag: null, human: null }
       };
 
@@ -653,12 +681,52 @@
         wheelDrag.active = false;
         wrap.style.cursor = 'grab';
       });
+      function clampOrbitRadius(r) {
+        const minR = state.mode === 'train' ? 3.2 : (state.mode === 'human' ? 2.4 : 3.8);
+        const maxR = state.mode === 'train' ? 22 : (state.mode === 'human' ? 18 : 22);
+        return Math.max(minR, Math.min(maxR, r));
+      }
+
       wrap.addEventListener('wheel', (e) => {
         e.preventDefault();
-        const minR = state.mode === 'train' ? 4.2 : 7.5;
-        const maxR = state.mode === 'train' ? 16 : 26;
-        orbit.desiredRadius = Math.max(minR, Math.min(maxR, orbit.desiredRadius + e.deltaY * 0.008));
+        orbit.desiredRadius = clampOrbitRadius(orbit.desiredRadius + e.deltaY * 0.008);
       }, { passive: false });
+
+      // Real 2-finger pinch-to-zoom for Mobile Phones & Tablets!
+      let pinchDist = null;
+      wrap.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          orbit.dragging = false;
+          wheelDrag.active = false;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchDist = Math.hypot(dx, dy);
+        }
+      }, { passive: true });
+      wrap.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchDist !== null) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const nextDist = Math.hypot(dx, dy);
+          const delta = pinchDist - nextDist;
+          orbit.desiredRadius = clampOrbitRadius(orbit.desiredRadius + delta * 0.032);
+          pinchDist = nextDist;
+        }
+      }, { passive: false });
+      wrap.addEventListener('touchend', (e) => {
+        if (e.touches.length < 2) pinchDist = null;
+      }, { passive: true });
+
+      // 1-tap + / - Zoom button handlers
+      const zIn = document.getElementById('btn-zoom-in');
+      const zOut = document.getElementById('btn-zoom-out');
+      if (zIn) zIn.addEventListener('click', () => {
+        orbit.desiredRadius = clampOrbitRadius(orbit.desiredRadius * 0.82);
+      });
+      if (zOut) zOut.addEventListener('click', () => {
+        orbit.desiredRadius = clampOrbitRadius(orbit.desiredRadius * 1.22);
+      });
 
       // Lighting
       const hemi = new THREE.HemisphereLight(0xcfe4ff, 0x1b2433, 0.9);
@@ -1308,22 +1376,73 @@
       firewall.position.set(-3.18, 0.95, 0);
       airbagGroup.add(firewall);
 
-      // Sloped A-Pillar + Tinted Windshield Glass
-      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.35 });
+      // Sloped A-Pillars + EXACTLY Aligned Tinted Windshield Glass + Roof Header
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.52, roughness: 0.32 });
       [-1.48, 1.48].forEach(zSide => {
-        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.35, 0.16), pillarMat);
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.40, 0.16), pillarMat);
         pillar.position.set(-2.12, 2.75, zSide);
         pillar.rotation.z = -0.68;
         airbagGroup.add(pillar);
       });
+
+      // Exact flush windshield glass (uses same rotation.z = -0.68 as A-pillars!)
       const glassMat = new THREE.MeshStandardMaterial({
-        color: 0x38bdf8, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.18, side: THREE.DoubleSide
+        color: 0x7dd3fc, roughness: 0.08, metalness: 0.25, transparent: true, opacity: 0.22
       });
-      const windshield = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 2.9), glassMat);
+      const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.36, 2.90), glassMat);
       windshield.position.set(-2.12, 2.75, 0);
-      windshield.rotation.y = Math.PI / 2;
-      windshield.rotation.x = -0.68;
+      windshield.rotation.z = -0.68;
       airbagGroup.add(windshield);
+
+      // Top Roof Header Beam joining both A-pillars cleanly
+      const roofHeader = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 3.16), pillarMat);
+      roofHeader.position.set(-1.36, 3.68, 0);
+      airbagGroup.add(roofHeader);
+
+      // Sleek short Roof Canopy Extension (gives unmistakable car cabin silhouette)
+      const roofCanopy = new THREE.Mesh(
+        new THREE.BoxGeometry(2.15, 0.09, 3.04),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.45, metalness: 0.3, transparent: true, opacity: 0.52 })
+      );
+      roofCanopy.position.set(-0.28, 3.72, 0);
+      airbagGroup.add(roofCanopy);
+
+      // Real Interior Rear-View Mirror hanging from the top windshield header
+      const mirrorStem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.32, 10), pillarMat);
+      mirrorStem.position.set(-1.42, 3.48, 0);
+      airbagGroup.add(mirrorStem);
+
+      const mirrorHousing = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.24, 0.72), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.4 }));
+      mirrorHousing.position.set(-1.40, 3.30, 0);
+      mirrorHousing.rotation.y = 0.08;
+      airbagGroup.add(mirrorHousing);
+
+      const mirrorGlass = new THREE.Mesh(
+        new THREE.BoxGeometry(0.02, 0.19, 0.66),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.72, roughness: 0.08 })
+      );
+      mirrorGlass.position.set(-1.34, 3.30, 0);
+      mirrorGlass.rotation.y = 0.08;
+      airbagGroup.add(mirrorGlass);
+
+      // Real Exterior Side-View Wing Mirror on left/front A-pillar base
+      const wingArm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.32), pillarMat);
+      wingArm.position.set(-2.45, 2.02, 1.62);
+      airbagGroup.add(wingArm);
+      const wingCap = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.34), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.28 }));
+      wingCap.position.set(-2.45, 2.08, 1.84);
+      airbagGroup.add(wingCap);
+      const wingGlass = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.17, 0.28), new THREE.MeshStandardMaterial({ color: 0xbae6fd, metalness: 0.7, roughness: 0.1 }));
+      wingGlass.position.set(-2.33, 2.08, 1.84);
+      airbagGroup.add(wingGlass);
+
+      // Subtle Floor Seat Slide Rails (so user sees seat literally sliding forward/back!)
+      const railMetal = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.3 });
+      [-0.46, 0.46].forEach(rz => {
+        const sRail = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.07, 0.09), railMetal);
+        sRail.position.set(1.58, 0.10, rz);
+        airbagGroup.add(sRail);
+      });
 
       // Digital Gauge Cluster Glow Screen inside dashboard
       const gaugeScreen = new THREE.Mesh(
@@ -1534,6 +1653,15 @@
       chestBand.position.set(-0.02, 0.78, 0);
       dummyPivot.add(chestBand);
 
+      // Realistic diagonal seatbelt strap across chest
+      const beltStrap = new THREE.Mesh(
+        new THREE.BoxGeometry(0.06, 1.18, 0.12),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.75 })
+      );
+      beltStrap.position.set(-0.28, 0.68, 0.0);
+      beltStrap.rotation.x = 0.56;
+      dummyPivot.add(beltStrap);
+
       // Articulated shoulders & arms reaching toward the steering wheel
       [-0.46, 0.46].forEach(zSide => {
         const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), jointMat);
@@ -1605,7 +1733,7 @@
       // ============================================================
       // SCENE 4: HUMAN BODY 3D ATLAS (Fixed Auto-Load: ./3d-vh-m-united.glb + System Layer Toggles)
       // ============================================================
-      const FIXED_HUMAN_GLB = './3d-vh-m-united.glb';
+      const FIXED_HUMAN_GLB = 'https://cdn.humanatlas.io/digital-objects/ref-organ/united-male/v1.5/assets/3d-vh-m-united.glb';
       const humanGroup = new THREE.Group();
       humanGroup.visible = false;
       scene.add(humanGroup);
@@ -1757,11 +1885,156 @@
         });
       }
 
+      const GLB_CACHE_NAME = 'mechframe-glb-v1';
+
+
+      async function fetchHumanGLBBuffer(onProgress) {
+        try {
+          if ('caches' in window) {
+            const cache = await caches.open(GLB_CACHE_NAME);
+            const cached = await cache.match(FIXED_HUMAN_GLB);
+            if (cached) {
+              if (onProgress) onProgress(100, 'Loaded from fast cache');
+              return await cached.arrayBuffer();
+            }
+          }
+        } catch (e) {}
+
+        const res = await fetch(FIXED_HUMAN_GLB);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const total = parseInt(res.headers.get('content-length') || '0', 10);
+
+        let buffer;
+        if (res.body && res.body.getReader) {
+          const reader = res.body.getReader();
+          const chunks = [];
+          let loaded = 0;
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            loaded += value.byteLength;
+            if (onProgress) {
+              if (total > 0) {
+                const pct = Math.min(98, Math.round((loaded / total) * 100));
+                const mb = (loaded / 1048576).toFixed(1);
+                const tmb = (total / 1048576).toFixed(1);
+                onProgress(pct, `Downloading... ${pct}% (${mb} / ${tmb} MB)`);
+              } else {
+                const mb = (loaded / 1048576).toFixed(1);
+                onProgress(Math.min(90, 15 + Math.round(loaded / 400000)), `Downloading... ${mb} MB`);
+              }
+            }
+          }
+          const combined = new Uint8Array(loaded);
+          let offset = 0;
+          for (let i = 0; i < chunks.length; i++) {
+            combined.set(chunks[i], offset);
+            offset += chunks[i].byteLength;
+          }
+          buffer = combined.buffer;
+        } else {
+          buffer = await res.arrayBuffer();
+        }
+
+        try {
+          if ('caches' in window && buffer && buffer.byteLength > 0) {
+            const cache = await caches.open(GLB_CACHE_NAME);
+            await cache.put(FIXED_HUMAN_GLB, new Response(buffer.slice(0), {
+              headers: { 'Content-Type': 'model/gltf-binary' }
+            }));
+          }
+        } catch (e) {}
+
+        return buffer;
+      }
+
+      function handleHumanGLTF(gltf) {
+        while (glbContainer.children.length > 0) glbContainer.remove(glbContainer.children[0]);
+        glbOriginalMats.length = 0;
+        glbLayers.length = 0;
+
+        const model = gltf.scene;
+        const box = new THREE.Box3().setFromObject(model);
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const scale = 4.6 / maxDim;
+        model.scale.setScalar(scale);
+        model.position.set(
+          -center.x * scale,
+          (-box.min.y) * scale,
+          -center.z * scale
+        );
+
+        let meshes = 0;
+        let tris = 0;
+        const layerMap = new Map();
+        const seenMats = new Set();
+
+        model.traverse(child => {
+          if (child.isMesh) {
+            meshes++;
+            const geo = child.geometry;
+            if (geo) {
+              if (geo.index) tris += Math.floor(geo.index.count / 3);
+              else if (geo.attributes && geo.attributes.position) tris += Math.floor(geo.attributes.position.count / 3);
+            }
+
+            const rawMats = Array.isArray(child.material) ? child.material : [child.material];
+            for (let i = 0; i < rawMats.length; i++) {
+              const m = rawMats[i];
+              if (m && !seenMats.has(m)) {
+                seenMats.add(m);
+                glbOriginalMats.push({
+                  mat: m,
+                  wasTransparent: Boolean(m.transparent),
+                  wasOpacity: typeof m.opacity === 'number' ? m.opacity : 1.0
+                });
+              }
+            }
+
+            const rawName = child.name || (child.parent && child.parent.name) || ('Part ' + meshes);
+            const key = rawName.trim();
+            if (!layerMap.has(key)) {
+              layerMap.set(key, {
+                key,
+                label: prettyLabel(rawName),
+                category: detectCategory(rawName),
+                meshes: [],
+                visible: true
+              });
+            }
+            layerMap.get(key).meshes.push(child);
+          }
+        });
+
+        layerMap.forEach(v => glbLayers.push(v));
+        glbContainer.add(model);
+        glbLoaded = true;
+        glbLoading = false;
+        glbMeshCount = meshes;
+        glbTriCount = tris;
+        applyGLBEffects();
+        renderLayerPanel();
+        orbit.target.set(0, 2.25, 0);
+        orbit.desiredRadius = 7.6;
+        orbit.desiredPhi = 1.28;
+        orbit.desiredTheta = 0.25;
+        syncUI();
+      }
+
       function loadFixedHumanModel() {
         if (glbLoaded || glbLoading) return;
         const msgEl = document.getElementById('glb-load-msg');
         const titleEl = document.getElementById('glb-load-title');
         const barEl = document.getElementById('glb-progress-bar');
+        const wrapEl = document.getElementById('glb-progress-wrap');
+        const btnEl = document.getElementById('btn-load-human');
+        if (wrapEl) wrapEl.classList.remove('hidden');
+        if (btnEl) btnEl.classList.add('hidden');
 
         if (typeof THREE.GLTFLoader === 'undefined') {
           if (titleEl) titleEl.textContent = '3D Loader Unavailable';
@@ -1771,100 +2044,62 @@
 
         glbLoading = true;
         if (titleEl) titleEl.textContent = 'Loading Human Body 3D...';
-        if (msgEl) msgEl.textContent = 'Fetching 3d-vh-m-united.glb...';
-        if (barEl) barEl.style.width = '12%';
+        if (msgEl) msgEl.textContent = 'Checking fast local cache...';
+        if (barEl) barEl.style.width = '10%';
 
         const loader = new THREE.GLTFLoader();
-        loader.load(
-          FIXED_HUMAN_GLB,
-          (gltf) => {
-            while (glbContainer.children.length > 0) glbContainer.remove(glbContainer.children[0]);
-            glbOriginalMats.length = 0;
-            glbLayers.length = 0;
-
-            const model = gltf.scene;
-            const box = new THREE.Box3().setFromObject(model);
-            const size = new THREE.Vector3();
-            const center = new THREE.Vector3();
-            box.getSize(size);
-            box.getCenter(center);
-            const maxDim = Math.max(size.x, size.y, size.z) || 1;
-            const scale = 4.6 / maxDim;
-            model.scale.setScalar(scale);
-            model.position.set(
-              -center.x * scale,
-              (-box.min.y) * scale,
-              -center.z * scale
-            );
-
-            let meshes = 0;
-            let tris = 0;
-            const layerMap = new Map();
-
-            model.traverse(child => {
-              if (child.isMesh) {
-                meshes++;
-                const geo = child.geometry;
-                if (geo) {
-                  if (geo.index) tris += Math.floor(geo.index.count / 3);
-                  else if (geo.attributes && geo.attributes.position) tris += Math.floor(geo.attributes.position.count / 3);
-                }
-
-                // Clone material per mesh so X-Ray/wireframe works cleanly
-                const rawMats = Array.isArray(child.material) ? child.material : [child.material];
-                rawMats.forEach(m => {
-                  if (m && !glbOriginalMats.some(e => e.mat === m)) {
-                    glbOriginalMats.push({
-                      mat: m,
-                      wasTransparent: Boolean(m.transparent),
-                      wasOpacity: typeof m.opacity === 'number' ? m.opacity : 1.0
-                    });
-                  }
-                });
-
-                const rawName = child.name || (child.parent && child.parent.name) || ('Part ' + meshes);
-                const key = rawName.trim();
-                if (!layerMap.has(key)) {
-                  layerMap.set(key, {
-                    key,
-                    label: prettyLabel(rawName),
-                    category: detectCategory(rawName),
-                    meshes: [],
-                    visible: true
-                  });
-                }
-                layerMap.get(key).meshes.push(child);
+        fetchHumanGLBBuffer((pct, label) => {
+          if (barEl) barEl.style.width = pct + '%';
+          if (msgEl && label) msgEl.textContent = label;
+        }).then((buffer) => {
+          if (msgEl) msgEl.textContent = 'Preparing 3D organs...';
+          if (barEl) barEl.style.width = '99%';
+          loader.parse(buffer, '', handleHumanGLTF, () => {
+            glbLoading = false;
+            if (titleEl) titleEl.textContent = 'Parse Error';
+            if (msgEl) msgEl.innerHTML = 'Could not read 3D model data — please retry.';
+            if (btnEl) { btnEl.textContent = '↺ Retry Load'; btnEl.classList.remove('hidden'); }
+          });
+        }).catch(() => {
+          // Fallback to direct GLTFLoader stream
+          loader.load(
+            FIXED_HUMAN_GLB,
+            handleHumanGLTF,
+            (xhr) => {
+              if (xhr && xhr.lengthComputable && barEl && msgEl) {
+                const pct = Math.min(99, Math.round((xhr.loaded / xhr.total) * 100));
+                barEl.style.width = pct + '%';
+                msgEl.textContent = `Downloading model... ${pct}%`;
               }
-            });
-
-            layerMap.forEach(v => glbLayers.push(v));
-            glbContainer.add(model);
-            glbLoaded = true;
-            glbLoading = false;
-            glbMeshCount = meshes;
-            glbTriCount = tris;
-            applyGLBEffects();
-            renderLayerPanel();
-            orbit.target.set(0, 2.25, 0);
-            orbit.desiredRadius = 7.6;
-            orbit.desiredPhi = 1.28;
-            orbit.desiredTheta = 0.25;
-            syncUI();
-          },
-          (xhr) => {
-            if (xhr && xhr.lengthComputable && barEl && msgEl) {
-              const pct = Math.min(99, Math.round((xhr.loaded / xhr.total) * 100));
-              barEl.style.width = pct + '%';
-              msgEl.textContent = `Downloading model... ${pct}%`;
+            },
+            () => {
+              glbLoading = false;
+              if (titleEl) titleEl.textContent = 'Could Not Load Model';
+              if (msgEl) msgEl.innerHTML = 'Could not reach <strong class="text-amber-300">cdn.humanatlas.io</strong> — check your internet connection and tap retry.';
+              if (barEl) barEl.style.width = '0%';
+              if (btnEl) { btnEl.textContent = '↺ Retry Load'; btnEl.classList.remove('hidden'); }
             }
-          },
-          () => {
-            glbLoading = false;
-            if (titleEl) titleEl.textContent = 'Model File Not Found';
-            if (msgEl) msgEl.innerHTML = 'Make sure <strong class="text-amber-300">3d-vh-m-united.glb</strong> is uploaded in the same GitHub folder as <code class="text-cyan-300">index.html</code>.';
-            if (barEl) barEl.style.width = '100%';
+          );
+        });
+      }
+
+      const loadHumanBtn = document.getElementById('btn-load-human');
+      if (loadHumanBtn) {
+        loadHumanBtn.addEventListener('click', () => loadFixedHumanModel());
+      }
+
+      // Only auto-open if already cached locally (never burn 145MB silently!)
+      async function maybeAutoLoadCachedHuman() {
+        if (glbLoaded || glbLoading) return;
+        try {
+          if ('caches' in window) {
+            const cache = await caches.open(GLB_CACHE_NAME);
+            const hit = await cache.match(FIXED_HUMAN_GLB);
+            if (hit) {
+              loadFixedHumanModel();
+            }
           }
-        );
+        } catch (e) {}
       }
 
       // Wire Layer Panel controls safely using document.getElementById
@@ -2103,10 +2338,10 @@
           }
         } else {
           // HUMAN BODY 3D ATLAS UI (Fixed Model + System Layer ON/OFF)
-          if (!glbLoaded && !glbLoading) loadFixedHumanModel();
+          if (!glbLoaded && !glbLoading) maybeAutoLoadCachedHuman();
           el('status-text').textContent = glbLoaded
             ? (state.broken ? 'WIREFRAME MESH · HUMAN ATLAS' : 'HUMAN BODY 3D ATLAS')
-            : 'LOADING HUMAN BODY 3D...';
+            : (glbLoading ? 'LOADING HUMAN BODY 3D...' : 'HUMAN BODY 3D · TAP LOAD');
           breakBanner.textContent = '🕸 WIREFRAME X-RAY MESH ACTIVE';
           breakBanner.classList.toggle('hidden', !state.broken || !glbLoaded);
 
@@ -2116,7 +2351,7 @@
           `;
 
           el('exp-title').textContent = 'Interactive Human Body 3D Atlas';
-          el('exp-subtitle').innerHTML = 'Powered by the NIH Visible Human <strong>3d-vh-m-united.glb</strong> model. Open <strong class="text-cyan-300">Layers / Systems</strong> to turn Nervous, Digestive, Skeleton &amp; Organs ON/OFF.';
+          el('exp-subtitle').innerHTML = 'Official <strong>NIH Human Reference Atlas</strong> model (CC BY 4.0 · cdn.humanatlas.io). Open <strong class="text-cyan-300">Layers / Systems</strong> to turn Nervous, Digestive, Skeleton &amp; Organs ON/OFF.';
           el('xray-hint').textContent = 'Slide to fade outer skin and layers transparently to inspect organs inside.';
           el('param-label').textContent = '🔄 Auto-Rotate Speed';
           el('param-val').textContent = ((state.param / 100) * 0.8).toFixed(1) + '×';
@@ -2128,7 +2363,7 @@
           el('stat3-label').textContent = 'Triangles';
           el('stat4-label').textContent = 'View Mode';
 
-          el('stat1-val').textContent = glbLoaded ? 'READY' : 'LOADING';
+          el('stat1-val').textContent = glbLoaded ? 'READY' : (glbLoading ? 'LOADING' : 'TAP LOAD');
           el('stat1-val').className = `text-xl font-extrabold mt-1 ${glbLoaded ? 'text-emerald-400' : 'text-amber-400'}`;
           el('stat1-sub').textContent = '3d-vh-m-united.glb';
           el('stat2-val').textContent = glbLoaded ? String(glbLayers.length) : '—';
@@ -2165,6 +2400,20 @@
         if (el('glb-drop-overlay')) el('glb-drop-overlay').classList.toggle('hidden', !isHuman || glbLoaded);
         if (el('btn-toggle-layers')) el('btn-toggle-layers').classList.toggle('hidden', !isHuman || !glbLoaded);
         if (el('anatomy-layer-panel')) el('anatomy-layer-panel').classList.toggle('hidden', !isHuman || !glbLoaded || !layerPanelOpen);
+        if (el('seat-slider-wrap')) el('seat-slider-wrap').classList.toggle('hidden', !isAirbag);
+        if (isAirbag && el('seat-val')) {
+          const cm = Math.round((state.seatX - 1.00) * 65 + 14);
+          if (state.seatX < 1.24) {
+            el('seat-val').textContent = `Too Close (${cm} cm)`;
+            el('seat-val').className = 'text-red-400 font-bold';
+          } else if (state.seatX > 1.88) {
+            el('seat-val').textContent = `Too Far (${cm} cm)`;
+            el('seat-val').className = 'text-amber-400 font-bold';
+          } else {
+            el('seat-val').textContent = `Optimal (${cm} cm)`;
+            el('seat-val').className = 'text-emerald-400 font-bold';
+          }
+        }
         if (isHuman && glbLoaded) applyGLBEffects();
         el('ab-timer-pill').classList.toggle('hidden', !isAirbag);
         el('btn-snap-wheel').classList.toggle('hidden', !isTrain || !wheelDrag.customPlaced);
@@ -2284,6 +2533,12 @@
       });
       el('slider-xray').addEventListener('input', (e) => {
         state.xray = Number(e.target.value);
+        syncUI();
+      });
+      const seatInp = el('slider-seat');
+      if (seatInp) seatInp.addEventListener('input', (e) => {
+        state.seatX = Number(e.target.value) / 100;
+        dummyGroup.position.x = state.seatX;
         syncUI();
       });
       el('slider-param').addEventListener('input', (e) => {
@@ -2416,13 +2671,13 @@
       const SEARCH_DEMOS = [
         {
           id: 'train',
-          title: '01 · Train Axle Cone',
+          title: '01 · Train Wheel 3D',
           subtitle: 'Steel wheelset, curves, sparks & 8-wheel coach',
           keywords: 'train wheel axle cone rail patri track curve spark bogie railway steel'
         },
         {
           id: 'airbag',
-          title: '02 · Airbag 30ms',
+          title: '02 · Car Airbag 3D',
           subtitle: 'Crash sensor, 300 km/h nitrogen & vent holes',
           keywords: 'airbag car crash safety 30ms nitrogen vent dummy steering wheel bounce'
         },
