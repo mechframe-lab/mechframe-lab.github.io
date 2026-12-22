@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MechFrame 3D Lab — Break It to Learn How It Works</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background: #070b12;
+      color: #eef2f7;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    #canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 52vh;
+      min-height: 310px;
+      max-height: 520px;
+      background: radial-gradient(circle at 50% 35%, #162338 0%, #090e17 70%, #06090f 100%);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      touch-action: none;
+      cursor: grab;
+      overflow: hidden;
+    }
+    #canvas-wrap:active { cursor: grabbing; }
+    #three-canvas { width: 100%; height: 100%; display: block; }
+    .glass {
+      background: rgba(12, 18, 29, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #fff;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #fff;
+      cursor: pointer;
+    }
+    .pulse-danger {
+      animation: pulseRed 1.1s ease-in-out infinite;
+    }
+    @keyframes pulseRed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
+    }
+  </style>
+</head>
+<body class="flex flex-col">
+
+  <!-- Top Header -->
+  <header class="w-full px-3 sm:px-5 py-2.5 bg-[#0a101b] border-b border-white/10 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shrink-0 shadow-lg">
+        <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate leading-tight">
+          MechFrame <span class="text-amber-400">3D Lab</span>
+        </div>
+        <div class="text-[10px] sm:text-xs text-slate-400 truncate leading-tight">Break it in 1 tap. Learn why it works.</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-sound" type="button" class="px-2.5 py-1.5 rounded-lg glass text-xs font-semibold text-slate-200 hover:bg-white/10 flex items-center gap-1 transition" title="Toggle sound effects">
+        <span id="sound-icon">🔇</span>
+        <span class="hidden sm:inline" id="sound-label">SFX Off</span>
+      </button>
+      <button id="btn-play" type="button" class="px-2.5 py-1.5 rounded-lg glass text-xs font-semibold text-amber-300 hover:bg-white/10 transition" title="Play or pause simulation">
+        ⏸ Pause
+      </button>
+    </div>
+  </header>
+
+  <!-- Experiment Tabs -->
+  <nav class="w-full px-3 sm:px-5 py-2 bg-[#080d16] border-b border-white/5 flex items-center gap-2 overflow-x-auto">
+    <button id="tab-train" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap bg-amber-400 text-slate-950 shadow">
+      01 · Train Axle Cone
+    </button>
+    <button id="tab-ship" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap glass text-slate-300 hover:text-white hover:bg-white/10">
+      02 · Container Ship Stability
+    </button>
+    <button id="tab-airbag" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap glass text-slate-300 hover:text-white hover:bg-white/10">
+      03 · Airbag 30ms
+    </button>
+    <span class="ml-auto text-[11px] text-slate-500 hidden md:inline whitespace-nowrap">Drag to rotate · Scroll to zoom</span>
+  </nav>
+
+  <!-- 3D Viewport -->
+  <section id="canvas-wrap">
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Floating Top Left Status Badge -->
+    <div id="status-badge" class="absolute top-3 left-3 glass rounded-xl px-3 py-1.5 flex items-center gap-2 max-w-[68%]">
+      <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="status-text" class="text-[11px] sm:text-xs font-bold text-white truncate">CONED WHEELS · SELF-CENTERING</span>
+    </div>
+
+    <!-- Floating Top Right Camera Presets -->
+    <div class="absolute top-3 right-3 flex flex-col sm:flex-row gap-1">
+      <button data-cam="iso" type="button" class="cam-btn px-2 py-1 rounded-md glass text-[10px] font-semibold text-amber-300 hover:bg-white/10">3/4</button>
+      <button data-cam="top" type="button" class="cam-btn px-2 py-1 rounded-md glass text-[10px] font-semibold text-slate-200 hover:bg-white/10">Top</button>
+      <button data-cam="close" type="button" class="cam-btn px-2 py-1 rounded-md glass text-[10px] font-semibold text-slate-200 hover:bg-white/10">Close</button>
+    </div>
+
+    <!-- Floating Drag-Wheel Controls (Train mode only) -->
+    <button id="btn-snap-wheel" type="button" class="hidden absolute top-12 right-3 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[10px] sm:text-xs font-extrabold shadow-lg hover:bg-amber-300 transition">
+      ↺ Snap to Track
+    </button>
+
+    <!-- Floating Bottom Legend Pill -->
+    <div id="scene-legend" class="absolute bottom-3 left-3 glass rounded-lg px-2.5 py-1 text-[10px] sm:text-[11px] text-slate-200 flex flex-wrap items-center gap-x-3 gap-y-1 max-w-[calc(100%-24px)]">
+      <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-400"></i> Big Inner Radius</span>
+      <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-cyan-400"></i> Small Outer Radius</span>
+            <span class="text-amber-300 font-semibold">· Grab wheel to drag!</span>
+    </div>
+
+    <!-- Floating Train Body Reference Toggle (Train mode only) -->
+    <button id="btn-train-body" type="button" class="absolute top-12 left-3 px-2.5 py-1 rounded-lg glass border border-amber-400/35 text-[10px] sm:text-xs font-bold text-slate-100 hover:bg-white/10 transition flex items-center gap-1.5">
+      <span id="train-body-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+      <span id="train-body-label">🚆 Without Train</span>
+    </button>
+
+    <!-- Live Millisecond Phase Pill (Airbag 30ms only) -->
+    <div id="ab-timer-pill" class="hidden absolute top-12 left-3 glass rounded-lg px-2.5 py-1 flex items-center gap-2 text-[10px] sm:text-xs font-mono font-bold text-cyan-300 border border-cyan-400/30">
+      <span id="ab-ms-val" class="text-amber-400">0 ms</span>
+      <span class="text-slate-500">·</span>
+      <span id="ab-phase-txt" class="text-slate-200">READY</span>
+    </div>
+
+    <!-- Big Danger Overlay Banner when Broken -->
+    <div id="break-banner" class="hidden absolute bottom-12 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-red-600/90 border border-red-300/60 text-white text-xs font-extrabold tracking-wide shadow-lg whitespace-nowrap">
+      ⚠ WHEEL SKID + SPARKS!
+    </div>
+  </section>
+
+  <!-- Main Interactive Control Panel -->
+  <main class="w-full max-w-5xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- Primary Hero Action: Normal vs BREAK IT -->
+    <div class="glass rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h1 id="exp-title" class="text-base sm:text-lg font-extrabold text-white leading-snug">
+          How Trains Turn Without Turning Wheels
+        </h1>
+        <p id="exp-subtitle" class="text-xs text-slate-300 mt-0.5 leading-relaxed">
+          Train wheels sit on one solid steel axle. Toggle <strong class="text-red-400">Break It</strong> to remove the cone shape and watch what happens on a curve.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 shrink-0 sm:w-64">
+        <button id="btn-normal" type="button" class="px-3 py-2.5 rounded-xl text-xs font-extrabold transition bg-emerald-500 text-slate-950 shadow-lg">
+          ✓ Normal Design
+        </button>
+        <button id="btn-break" type="button" class="px-3 py-2.5 rounded-xl text-xs font-extrabold transition bg-white/10 text-red-300 border border-red-400/40 hover:bg-red-500/20">
+          💥 Break It
+        </button>
+      </div>
+    </div>
+
+    <!-- Sliders + Live Telemetry Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+      <!-- Sliders -->
+      <div class="md:col-span-7 glass rounded-2xl p-3.5 sm:p-4 space-y-3.5">
+        <div>
+          <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+            <span class="text-slate-200">🔍 Live X-Ray / Cutaway</span>
+            <span id="xray-val" class="text-amber-400 font-bold">0%</span>
+          </div>
+          <input id="slider-xray" type="range" min="0" max="100" value="0" />
+          <p class="text-[11px] text-slate-400 mt-1" id="xray-hint">Slice open the wheels to see the solid locked steel shaft inside.</p>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+            <span id="param-label" class="text-slate-200">⚡ Speed / Slow-Mo</span>
+            <span id="param-val" class="text-cyan-400 font-bold">1.0×</span>
+          </div>
+          <input id="slider-param" type="range" min="20" max="200" value="100" />
+          <p class="text-[11px] text-slate-400 mt-1" id="param-hint">Slow down to 0.2× to study the wheel shift or speed up to test stress.</p>
+        </div>
+      </div>
+
+      <!-- Telemetry Cards -->
+      <div class="md:col-span-5 grid grid-cols-2 gap-2.5">
+        <div class="glass rounded-2xl p-3 flex flex-col justify-between">
+          <span id="stat1-label" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Outer Radius</span>
+          <span id="stat1-val" class="text-xl font-extrabold text-amber-400 mt-1">1.18 m</span>
+          <span id="stat1-sub" class="text-[10px] text-slate-400">Travels farther</span>
+        </div>
+        <div class="glass rounded-2xl p-3 flex flex-col justify-between">
+          <span id="stat2-label" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Inner Radius</span>
+          <span id="stat2-val" class="text-xl font-extrabold text-cyan-400 mt-1">0.84 m</span>
+          <span id="stat2-sub" class="text-[10px] text-slate-400">Travels shorter</span>
+        </div>
+        <div class="glass rounded-2xl p-3 flex flex-col justify-between">
+          <span id="stat3-label" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Skid Stress</span>
+          <span id="stat3-val" class="text-xl font-extrabold text-emerald-400 mt-1">4%</span>
+          <span id="stat3-sub" class="text-[10px] text-slate-400">Normal load</span>
+        </div>
+        <div class="glass rounded-2xl p-3 flex flex-col justify-between">
+          <span id="stat4-label" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Safety State</span>
+          <span id="stat4-val" class="text-base font-extrabold text-emerald-400 mt-1">SAFE</span>
+          <span id="stat4-sub" class="text-[10px] text-slate-400">Smooth curve</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Why It Works Explanation + 1-Tap Quick Quiz -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pb-4">
+      <div class="md:col-span-6 glass rounded-2xl p-3.5 sm:p-4">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-1.5">Aha! Moment</div>
+        <p id="aha-text" class="text-xs sm:text-[13px] text-slate-200 leading-relaxed">
+          Because both wheels are welded to one solid axle, they spin at the exact same RPM. On a curve, the outer rail is longer. The cone shape shifts the axle slightly outward so the outer wheel rolls on its <strong>bigger</strong> inner edge while the inner wheel rolls on its <strong>smaller</strong> outer edge — zero skidding, zero differential gears!
+        </p>
+      </div>
+
+      <div class="md:col-span-6 glass rounded-2xl p-3.5 sm:p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">Quick Quiz</span>
+          <span id="quiz-score" class="text-[11px] font-semibold text-slate-400">Tap an answer</span>
+        </div>
+        <p id="quiz-question" class="text-xs sm:text-[13px] font-semibold text-white mb-2.5">
+          On a curved track, which wheel needs to roll on the BIGGER radius?
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="quiz-opt-a" type="button" class="px-3 py-2 rounded-xl glass text-xs font-bold text-slate-100 hover:bg-white/10 transition text-left">
+            A) Outer Wheel
+          </button>
+          <button id="quiz-opt-b" type="button" class="px-3 py-2 rounded-xl glass text-xs font-bold text-slate-100 hover:bg-white/10 transition text-left">
+            B) Inner Wheel
+          </button>
+        </div>
+        <p id="quiz-feedback" class="text-[11px] mt-2 text-slate-300 hidden"></p>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // GLOBAL APP STATE
+      // ============================================================
+      const state = {
+        mode: 'train',          // 'train' | 'ship' | 'airbag'
+        broken: false,          // false = Normal Design, true = Break It
+        paused: false,
+        soundOn: false,
+        xray: 0,                // 0..100
+        param: 100,             // train: speed, ship: wave roughness, airbag: slow-mo speed
+        simTime: 0,
+        showTrain: false,
+        quizAnswered: { train: null, ship: null, airbag: null }
+      };
+
+      const QUIZZES = {
+        train: {
+          question: 'On a curved track, which wheel needs to roll on the BIGGER radius?',
+          options: ['A) Outer Wheel', 'B) Inner Wheel'],
+          correct: 0,
+          explainRight: 'Spot on! The outer rail is longer, so the bigger radius covers more distance per turn.',
+          explainWrong: 'Close! The outer rail is longer, so the OUTER wheel needs the bigger radius to keep up.'
+        },
+        ship: {
+          question: 'Where should the heaviest steel containers be stacked on a ship?',
+          options: ['A) Bottom', 'B) Top'],
+          correct: 0,
+          explainRight: 'Correct! Heavy boxes at the bottom keep the Center of Gravity low so waves right the ship.',
+          explainWrong: 'Risky! Heavy boxes on top raise the Center of Gravity and can capsize the ship in big waves.'
+        },
+        airbag: {
+          question: 'Why do car airbags have tiny vent holes on the back?',
+          options: ['A) Soften impact', 'B) Stay inflated'],
+          correct: 0,
+          explainRight: 'Right! Vents let gas escape on contact so your head cushions softly instead of bouncing violently.',
+          explainWrong: 'Actually the vents let gas escape on contact — a sealed bag acts like a hard wall and causes bounce!'
+        }
+      };
+
+      // ============================================================
+      // WEB AUDIO API SYNTHESIZED SFX (No external files)
+      // ============================================================
+      let audioCtx = null;
+      let humOsc = null;
+      let humGain = null;
+      let sparkTimer = 0;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!humOsc && audioCtx) {
+          humOsc = audioCtx.createOscillator();
+          humGain = audioCtx.createGain();
+          humOsc.type = 'sawtooth';
+          humOsc.frequency.value = 58;
+          humGain.gain.value = 0;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 180;
+          humOsc.connect(filter);
+          filter.connect(humGain);
+          humGain.connect(audioCtx.destination);
+          humOsc.start();
+        }
+      }
+
+      function playClickTone(freq, dur) {
+        if (!state.soundOn || !audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      }
+
+      function playSparkBurst() {
+        if (!state.soundOn || !audioCtx) return;
+        const bufSize = Math.floor(audioCtx.sampleRate * 0.06);
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 2600 + Math.random() * 1400;
+        const g = audioCtx.createGain();
+        g.gain.value = 0.06;
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(audioCtx.destination);
+        src.start();
+      }
+
+      function updateContinuousAudio(dt) {
+        if (!humGain || !humOsc || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        if (!state.soundOn || state.paused) {
+          humGain.gain.setTargetAtTime(0, now, 0.08);
+          return;
+        }
+        if (state.mode === 'train') {
+          const speed = state.param / 100;
+          humOsc.frequency.setTargetAtTime(state.broken ? 92 + speed * 38 : 52 + speed * 24, now, 0.08);
+          humGain.gain.setTargetAtTime(state.broken ? 0.045 : 0.02, now, 0.08);
+          if (state.broken) {
+            sparkTimer -= dt;
+            if (sparkTimer <= 0) {
+              playSparkBurst();
+              sparkTimer = 0.14 + Math.random() * 0.18;
+            }
+          }
+        } else {
+          const rough = state.param / 100;
+          humOsc.frequency.setTargetAtTime(state.broken ? 48 + rough * 18 : 38 + rough * 10, now, 0.15);
+          humGain.gain.setTargetAtTime(state.broken ? 0.032 : 0.015, now, 0.15);
+        }
+      }
+
+      // ============================================================
+      // THREE.JS SETUP + CUSTOM ORBIT CAMERA
+      // ============================================================
+      const wrap = document.getElementById('canvas-wrap');
+      const canvas = document.getElementById('three-canvas');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 150);
+
+      // Orbit state
+      const orbit = {
+        theta: 0.65,
+        phi: 0.92,
+        radius: 9.2,
+        target: new THREE.Vector3(0, 0.7, 0),
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        desiredTheta: 0.65,
+        desiredPhi: 0.92,
+        desiredRadius: 9.2
+      };
+
+      function applyCameraPreset(preset) {
+        if (state.mode === 'train') {
+          orbit.target.set(0, 0.65, 0);
+          if (preset === 'iso')   { orbit.desiredTheta = 0.65; orbit.desiredPhi = 0.95; orbit.desiredRadius = 8.8; }
+          if (preset === 'top')   { orbit.desiredTheta = 0.02; orbit.desiredPhi = 0.16; orbit.desiredRadius = 9.5; }
+          if (preset === 'close') { orbit.desiredTheta = 0.25; orbit.desiredPhi = 1.18; orbit.desiredRadius = 5.4; }
+        } else if (state.mode === 'ship') {
+          orbit.target.set(0, 0.9, 0);
+          if (preset === 'iso')   { orbit.desiredTheta = 0.72; orbit.desiredPhi = 1.05; orbit.desiredRadius = 14.5; }
+          if (preset === 'top')   { orbit.desiredTheta = 0.02; orbit.desiredPhi = 0.22; orbit.desiredRadius = 17.0; }
+          if (preset === 'close') { orbit.desiredTheta = 1.52; orbit.desiredPhi = 1.28; orbit.desiredRadius = 10.5; }
+        } else {
+          orbit.target.set(0.2, 1.35, 0);
+          if (preset === 'iso')   { orbit.desiredTheta = 0.52; orbit.desiredPhi = 1.18; orbit.desiredRadius = 8.4; }
+          if (preset === 'top')   { orbit.desiredTheta = 0.05; orbit.desiredPhi = 0.22; orbit.desiredRadius = 10.2; }
+          if (preset === 'close') { orbit.desiredTheta = 1.38; orbit.desiredPhi = 1.28; orbit.desiredRadius = 5.4; }
+        }
+        document.querySelectorAll('.cam-btn').forEach(b => {
+          b.classList.toggle('text-amber-300', b.dataset.cam === preset);
+          b.classList.toggle('text-slate-200', b.dataset.cam !== preset);
+        });
+      }
+
+      function updateCamera() {
+        orbit.theta += (orbit.desiredTheta - orbit.theta) * 0.12;
+        orbit.phi += (orbit.desiredPhi - orbit.phi) * 0.12;
+        orbit.radius += (orbit.desiredRadius - orbit.radius) * 0.12;
+        const sinP = Math.sin(orbit.phi);
+        camera.position.set(
+          orbit.target.x + orbit.radius * sinP * Math.sin(orbit.theta),
+          orbit.target.y + orbit.radius * Math.cos(orbit.phi),
+          orbit.target.z + orbit.radius * sinP * Math.cos(orbit.theta)
+        );
+        camera.lookAt(orbit.target);
+      }
+
+      // Raycaster for Picking Up & Dragging the 3D Train Wheelset anywhere on screen
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+      const dragPlane = new THREE.Plane();
+      const dragHit = new THREE.Vector3();
+      const dragOffset = new THREE.Vector3();
+      const wheelDrag = { active: false, customPlaced: false, pos: new THREE.Vector3(0, 0.99, 0) };
+
+      function updatePointerNDC(e) {
+        const rect = wrap.getBoundingClientRect();
+        pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      }
+
+      // Pointer drag & wheel zoom
+      wrap.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        wrap.setPointerCapture(e.pointerId);
+
+        // Check if user grabbed the Train Wheelset directly
+        if (state.mode === 'train') {
+          updatePointerNDC(e);
+          raycaster.setFromCamera(pointerNDC, camera);
+          const hits = raycaster.intersectObjects(axleAssembly.children, true);
+          if (hits.length > 0) {
+            wheelDrag.active = true;
+            wheelDrag.customPlaced = true;
+            const camDir = new THREE.Vector3();
+            camera.getWorldDirection(camDir);
+            dragPlane.setFromNormalAndCoplanarPoint(camDir.clone().negate(), axleAssembly.position);
+            if (raycaster.ray.intersectPlane(dragPlane, dragHit)) {
+              dragOffset.copy(axleAssembly.position).sub(dragHit);
+            }
+            const snapBtn = document.getElementById('btn-snap-wheel');
+            if (snapBtn) snapBtn.classList.remove('hidden');
+            wrap.style.cursor = 'move';
+            playClickTone(580, 0.05);
+            return;
+          }
+        }
+
+        orbit.dragging = true;
+        orbit.lastX = e.clientX;
+        orbit.lastY = e.clientY;
+      });
+      wrap.addEventListener('pointermove', (e) => {
+        if (wheelDrag.active) {
+          updatePointerNDC(e);
+          raycaster.setFromCamera(pointerNDC, camera);
+          if (raycaster.ray.intersectPlane(dragPlane, dragHit)) {
+            const next = dragHit.add(dragOffset);
+            // Clamp to sensible bounds so wheel never disappears off-screen
+            wheelDrag.pos.set(
+              Math.max(-5.5, Math.min(5.5, next.x)),
+              Math.max(0.85, Math.min(5.2, next.y)),
+              Math.max(-4.5, Math.min(4.5, next.z))
+            );
+            axleAssembly.position.copy(wheelDrag.pos);
+          }
+          return;
+        }
+        if (!orbit.dragging) return;
+        const dx = e.clientX - orbit.lastX;
+        const dy = e.clientY - orbit.lastY;
+        orbit.lastX = e.clientX;
+        orbit.lastY = e.clientY;
+        orbit.desiredTheta -= dx * 0.008;
+        orbit.desiredPhi = Math.max(0.14, Math.min(1.48, orbit.desiredPhi - dy * 0.008));
+      });
+      wrap.addEventListener('pointerup', () => {
+        orbit.dragging = false;
+        if (wheelDrag.active) {
+          wheelDrag.active = false;
+          wrap.style.cursor = 'grab';
+          // Auto-snap gently if dropped very close to rails
+          if (Math.abs(wheelDrag.pos.y - 0.99) < 0.25 && Math.abs(wheelDrag.pos.x) < 0.35 && Math.abs(wheelDrag.pos.z) < 0.5) {
+            wheelDrag.customPlaced = false;
+            const snapBtn = document.getElementById('btn-snap-wheel');
+            if (snapBtn) snapBtn.classList.add('hidden');
+          }
+        }
+      });
+      wrap.addEventListener('pointercancel', () => {
+        orbit.dragging = false;
+        wheelDrag.active = false;
+        wrap.style.cursor = 'grab';
+      });
+      wrap.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const minR = state.mode === 'train' ? 4.2 : 7.5;
+        const maxR = state.mode === 'train' ? 16 : 26;
+        orbit.desiredRadius = Math.max(minR, Math.min(maxR, orbit.desiredRadius + e.deltaY * 0.008));
+      }, { passive: false });
+
+      // Lighting
+      const hemi = new THREE.HemisphereLight(0xcfe4ff, 0x1b2433, 0.9);
+      scene.add(hemi);
+      const sun = new THREE.DirectionalLight(0xfff5e0, 1.35);
+      sun.position.set(10, 16, 12);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      scene.add(sun);
+      const rim = new THREE.DirectionalLight(0x38bdf8, 0.65);
+      rim.position.set(-10, 6, -9);
+      scene.add(rim);
+
+      // ============================================================
+      // SCENE 1: TRAIN AXLE — REAL FORGED STEEL WHEELSET & CURVED PATRI
+      // ============================================================
+      const trainGroup = new THREE.Group();
+      scene.add(trainGroup);
+
+      // Procedural Gravel Ballast Texture (100% offline CanvasTexture)
+      function makeBallastTexture() {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#3b4048';
+        ctx.fillRect(0, 0, 256, 256);
+        const shades = ['#2a2e34', '#4d535c', '#636a75', '#555b63', '#343940', '#707782'];
+        for (let i = 0; i < 2400; i++) {
+          ctx.fillStyle = shades[i % shades.length];
+          const x = Math.random() * 256;
+          const y = Math.random() * 256;
+          const w = 2 + Math.random() * 6;
+          const h = 2 + Math.random() * 5;
+          ctx.fillRect(x, y, w, h);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(8, 12);
+        return tex;
+      }
+
+      const ballastTex = makeBallastTexture();
+      const bedMat = new THREE.MeshStandardMaterial({
+        map: ballastTex,
+        color: 0x8d95a0,
+        roughness: 0.96,
+        metalness: 0.04
+      });
+      // Full gravel ballast ground plane (curves seamlessly beneath the entire patri)
+      const groundBase = new THREE.Mesh(
+        new THREE.PlaneGeometry(52, 52),
+        bedMat
+      );
+      groundBase.rotation.x = -Math.PI / 2;
+      groundBase.position.y = -0.30;
+      groundBase.receiveShadow = true;
+      trainGroup.add(groundBase);
+
+      // Gentle curve helper: x(z) curves gracefully in the distance like a real railway turn
+      const railHalfGauge = 1.65;
+      function curveOffsetX(z) {
+        return z < 0 ? 0.011 * z * z : 0.0;
+      }
+      function curveTangentAngle(z) {
+        return z < 0 ? Math.atan(0.022 * z) : 0.0;
+      }
+
+      // Real steel I-beam rail builder (wide foot + web + shiny rounded top head)
+      const railHeadMat = new THREE.MeshStandardMaterial({ color: 0xd8e0ea, metalness: 0.55, roughness: 0.20 });
+      const railRustMat = new THREE.MeshStandardMaterial({ color: 0x5c4738, metalness: 0.55, roughness: 0.65 });
+
+      function buildCurvedRail(xOffset) {
+        const pts = [];
+        for (let z = 12; z >= -20; z -= 1.0) {
+          pts.push(new THREE.Vector3(curveOffsetX(z) + xOffset, -0.02, z));
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+
+        // Build true extruded I-beam steel rail aligned EXACTLY on centerline (no X/Y scaling drift!)
+        const rg = new THREE.Group();
+        const railShape = new THREE.Shape();
+        // Cross-section in XY: centered at x=0, bottom foot at y=-0.13, top head at y=+0.08
+        railShape.moveTo(-0.14, -0.13);
+        railShape.lineTo( 0.14, -0.13);
+        railShape.lineTo( 0.14, -0.095);
+        railShape.lineTo( 0.035, -0.07);
+        railShape.lineTo( 0.035,  0.015);
+        railShape.lineTo( 0.085,  0.035);
+        railShape.lineTo( 0.085,  0.075);
+        railShape.lineTo(-0.085,  0.075);
+        railShape.lineTo(-0.085,  0.035);
+        railShape.lineTo(-0.035,  0.015);
+        railShape.lineTo(-0.035, -0.07);
+        railShape.lineTo(-0.14, -0.095);
+        railShape.closePath();
+
+        // Build clean stacked steel profile with proper vertical alignment
+        const headPts = pts.map(p => new THREE.Vector3(p.x, p.y + 0.07, p.z));
+        const headMesh = new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(headPts), 72, 0.078, 12, false),
+          railHeadMat
+        );
+        rg.add(headMesh);
+
+        const webPts = pts.map(p => new THREE.Vector3(p.x, p.y - 0.01, p.z));
+        const webMesh = new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(webPts), 72, 0.048, 8, false),
+          railRustMat
+        );
+        rg.add(webMesh);
+
+        // Two tight bottom flange edges flanking exact centerline x=±1.65 (zero drift!)
+        [-0.065, 0.065].forEach(fx => {
+          const footPts = pts.map(p => new THREE.Vector3(p.x + fx, p.y - 0.09, p.z));
+          const footMesh = new THREE.Mesh(
+            new THREE.TubeGeometry(new THREE.CatmullRomCurve3(footPts), 72, 0.038, 6, false),
+            railRustMat
+          );
+          rg.add(footMesh);
+        });
+
+        return rg;
+      }
+
+      const leftRail = buildCurvedRail(-railHalfGauge);
+      const rightRail = buildCurvedRail(railHalfGauge);
+      trainGroup.add(leftRail, rightRail);
+
+      // Precast Concrete Sleepers + Steel Pandrol Rail Clips along the curved patri
+      const sleepersGroup = new THREE.Group();
+      const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x7b828c, roughness: 0.92, metalness: 0.04 });
+      const clipMat = new THREE.MeshStandardMaterial({ color: 0x3f352e, metalness: 0.7, roughness: 0.5 });
+      const sleeperGeo = new THREE.BoxGeometry(4.55, 0.17, 0.38);
+      const plateGeo = new THREE.BoxGeometry(0.42, 0.05, 0.36);
+
+      for (let i = -14; i <= 10; i++) {
+        const sg = new THREE.Group();
+        const sleeper = new THREE.Mesh(sleeperGeo, sleeperMat);
+        sleeper.receiveShadow = true;
+        sg.add(sleeper);
+
+        // Steel baseplates & rail fastener clips directly beneath both rails
+        [-railHalfGauge, railHalfGauge].forEach(rx => {
+          const plate = new THREE.Mesh(plateGeo, clipMat);
+          plate.position.set(rx, 0.10, 0);
+          sg.add(plate);
+        });
+
+        const z = i * 1.15;
+        sg.position.set(curveOffsetX(z), -0.20, z);
+        sg.rotation.y = curveTangentAngle(z);
+        sg.userData = { baseIndex: i };
+        sleepersGroup.add(sg);
+      }
+      trainGroup.add(sleepersGroup);
+
+      // Axle Assembly resting directly on rail heads
+      const axleAssembly = new THREE.Group();
+      axleAssembly.position.set(0, 0.99, 0);
+      trainGroup.add(axleAssembly);
+
+      // Solid machined steel axle shaft (visible inside & through X-Ray)
+      const shaftMat = new THREE.MeshStandardMaterial({ color: 0xaab4c2, metalness: 0.48, roughness: 0.28 });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 4.45, 28), shaftMat);
+      shaft.rotation.z = Math.PI / 2;
+      axleAssembly.add(shaft);
+
+      // Subtle center bearing housing collar
+      const collarMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.78, roughness: 0.32, transparent: true, opacity: 0.92 });
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 2.25, 24), collarMat);
+      collar.rotation.z = Math.PI / 2;
+      axleAssembly.add(collar);
+
+      // Real Forged Steel Wheel Builder (inspired directly by railway wheel photo!)
+      const coneWheelGroupL = new THREE.Group();
+      const coneWheelGroupR = new THREE.Group();
+      const flatWheelGroupL = new THREE.Group();
+      const flatWheelGroupR = new THREE.Group();
+
+      function buildWheelMaterial(color, metalness, roughness, opacity) {
+        return new THREE.MeshStandardMaterial({
+          color,
+          metalness: metalness ?? 0.88,
+          roughness: roughness ?? 0.24,
+          transparent: true,
+          opacity: opacity ?? 1.0
+        });
+      }
+
+      const coneMaterials = [];
+      const flatMaterials = [];
+
+      function buildRealSteelWheel(isLeft, isFlat) {
+        const g = new THREE.Group();
+        const dir = isLeft ? -1 : 1; // -1 points outward for left wheel, +1 for right wheel
+
+        const mSteel = buildWheelMaterial(isFlat ? 0xb91c1c : 0xb8c2ce, isFlat ? 0.45 : 0.48, isFlat ? 0.35 : 0.28, 1.0);
+        const mRim   = buildWheelMaterial(isFlat ? 0xef4444 : 0xdbe3ec, isFlat ? 0.50 : 0.55, isFlat ? 0.28 : 0.20, 1.0);
+        const mWeb   = buildWheelMaterial(isFlat ? 0x7f1d1d : 0x8792a0, 0.38, 0.40, 1.0);
+        const mHole  = buildWheelMaterial(0x10141a, 0.1, 0.9, 1.0);
+        const mNut   = buildWheelMaterial(0xc8d1dc, 0.52, 0.26, 1.0);
+
+        if (isFlat) { flatMaterials.push(mSteel, mRim, mWeb, mHole, mNut); }
+        else { coneMaterials.push(mSteel, mRim, mWeb, mHole, mNut); }
+
+        // Main Wheel Tread (slim forged steel width, subtle real-world 1:10 taper in Normal mode!)
+        const treadGeo = isFlat
+          ? new THREE.CylinderGeometry(0.96, 0.96, 0.38, 44)
+          : new THREE.CylinderGeometry(0.91, 1.02, 0.38, 44);
+        const tread = new THREE.Mesh(treadGeo, mRim);
+        tread.rotation.z = isLeft ? Math.PI / 2 : -Math.PI / 2;
+        g.add(tread);
+
+        // Recessed inner web disc
+        const webDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, 0.20, 40), mWeb);
+        webDisc.rotation.z = Math.PI / 2;
+        g.add(webDisc);
+
+        // Prominent inner railway wheel flange (lip that prevents derailing!)
+        const flange = new THREE.Mesh(new THREE.CylinderGeometry(1.13, 1.05, 0.085, 44), mRim);
+        flange.rotation.z = isLeft ? Math.PI / 2 : -Math.PI / 2;
+        flange.position.x = -dir * 0.18;
+        g.add(flange);
+
+        // 6 recessed dark circular cooling/lightening holes on outer face (matches real wheel!)
+        for (let k = 0; k < 6; k++) {
+          const ang = (k / 6) * Math.PI * 2;
+          const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.135, 0.26, 18), mHole);
+          hole.rotation.z = Math.PI / 2;
+          hole.position.set(dir * 0.08, Math.cos(ang) * 0.54, Math.sin(ang) * 0.54);
+          g.add(hole);
+        }
+
+        // Raised outer hub boss + giant 6-sided hex axle nut
+        const boss = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.34, 0.28, 24), mSteel);
+        boss.rotation.z = Math.PI / 2;
+        boss.position.x = dir * 0.15;
+        g.add(boss);
+
+        const hexNut = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.18, 6), mNut);
+        hexNut.rotation.z = Math.PI / 2;
+        hexNut.position.x = dir * 0.36;
+        g.add(hexNut);
+
+        // Subtle color-coded radius highlight rings (Amber = Big Inner, Cyan = Small Outer)
+        if (!isFlat) {
+          const outerRing = new THREE.Mesh(
+            new THREE.TorusGeometry(0.92, 0.022, 10, 44),
+            new THREE.MeshBasicMaterial({ color: 0x06b6d4 })
+          );
+          outerRing.rotation.y = Math.PI / 2;
+          outerRing.position.x = dir * 0.18;
+          g.add(outerRing);
+
+          const innerRing = new THREE.Mesh(
+            new THREE.TorusGeometry(1.02, 0.022, 10, 44),
+            new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+          );
+          innerRing.rotation.y = Math.PI / 2;
+          innerRing.position.x = -dir * 0.14;
+          g.add(innerRing);
+        }
+
+        return g;
+      }
+
+      coneWheelGroupL.add(buildRealSteelWheel(true, false));
+      coneWheelGroupL.position.x = -railHalfGauge;
+      coneWheelGroupR.add(buildRealSteelWheel(false, false));
+      coneWheelGroupR.position.x = railHalfGauge;
+
+      flatWheelGroupL.add(buildRealSteelWheel(true, true));
+      flatWheelGroupL.position.x = -railHalfGauge;
+      flatWheelGroupR.add(buildRealSteelWheel(false, true));
+      flatWheelGroupR.position.x = railHalfGauge;
+      flatWheelGroupL.visible = false;
+      flatWheelGroupR.visible = false;
+
+      axleAssembly.add(coneWheelGroupL, coneWheelGroupR, flatWheelGroupL, flatWheelGroupR);
+
+
+      // Optional Reference Full-Length 8-Wheel Express Train Coach (2 bogies x 2 axles = 8 wheels!)
+      const trainBodyGroup = new THREE.Group();
+      trainBodyGroup.visible = false;
+      trainGroup.add(trainBodyGroup);
+
+      const coachShellMat = new THREE.MeshStandardMaterial({
+        color: 0xe2e8f0, roughness: 0.34, metalness: 0.25, transparent: true, opacity: 0.88
+      });
+      const coachStripeMat = new THREE.MeshStandardMaterial({
+        color: 0x0284c7, roughness: 0.38, metalness: 0.22, transparent: true, opacity: 0.90
+      });
+      const coachAccentMat = new THREE.MeshStandardMaterial({
+        color: 0xf59e0b, roughness: 0.36, metalness: 0.22, transparent: true, opacity: 0.90
+      });
+      const bogieMat = new THREE.MeshStandardMaterial({
+        color: 0x334155, roughness: 0.48, metalness: 0.55, transparent: true, opacity: 0.95
+      });
+      const winMat = new THREE.MeshStandardMaterial({
+        color: 0x0f172a, roughness: 0.12, metalness: 0.65, transparent: true, opacity: 0.82
+      });
+      const doorMat = new THREE.MeshStandardMaterial({
+        color: 0x1e293b, roughness: 0.4, metalness: 0.3, transparent: true, opacity: 0.88
+      });
+
+      // Store extra wheel meshes so ALL 8 wheels spin in sync!
+      const extraSpinWheels = [];
+      const coachLength = 14.2;
+
+      // Helper: build a compact forged steel axle + 2 wheels for the train coach bogies
+      function buildCoachWheelset(zPos) {
+        const wg = new THREE.Group();
+        wg.position.set(0, 0.99, zPos);
+
+        const s = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.18, 0.18, 4.35, 20),
+          new THREE.MeshStandardMaterial({ color: 0x9aa4b2, metalness: 0.48, roughness: 0.28 })
+        );
+        s.rotation.z = Math.PI / 2;
+        wg.add(s);
+
+        [-railHalfGauge, railHalfGauge].forEach((wx, idx) => {
+          const isLeft = idx === 0;
+          const wMesh = buildRealSteelWheel(isLeft, false);
+          wMesh.position.x = wx;
+          wg.add(wMesh);
+          extraSpinWheels.push(wMesh);
+        });
+        return wg;
+      }
+
+      // TWO complete 4-wheel bogies (front + rear = 8 real steel wheels total!)
+      [-4.25, 4.25].forEach(bogieZ => {
+        const bg = new THREE.Group();
+        bg.position.set(0, 0, bogieZ);
+
+        // Two wheelsets per bogie
+        bg.add(buildCoachWheelset(-1.32));
+        bg.add(buildCoachWheelset( 1.32));
+
+        // Bogie side frames & helical coil spring suspension stacks
+        [-1.98, 1.98].forEach(sideX => {
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.34, 4.0), bogieMat);
+          frame.position.set(sideX, 1.12, 0);
+          bg.add(frame);
+
+          [-0.62, 0.62].forEach(sz => {
+            const spring = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.54, 16), coachAccentMat);
+            spring.position.set(sideX, 1.54, sz);
+            bg.add(spring);
+          });
+        });
+
+        const bolster = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.26, 0.68), bogieMat);
+        bolster.position.set(0, 1.50, 0);
+        bg.add(bolster);
+
+        trainBodyGroup.add(bg);
+      });
+
+      // Underframe chassis deck & battery boxes between bogies
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(4.65, 0.28, coachLength + 0.4), bogieMat);
+      deck.position.set(0, 1.96, 0);
+      trainBodyGroup.add(deck);
+
+      const batteryBox = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.62, 3.6), bogieMat);
+      batteryBox.position.set(0, 1.52, 0);
+      trainBodyGroup.add(batteryBox);
+
+      // Full-length sleek Express Coach Body
+      const bodyMain = new THREE.Mesh(new THREE.BoxGeometry(4.5, 2.38, coachLength), coachShellMat);
+      bodyMain.position.set(0, 3.28, 0);
+      trainBodyGroup.add(bodyMain);
+
+      // Blue & Amber livery stripes, boarding doors & 8 tinted passenger windows per side
+      [-2.27, 2.27].forEach(sx => {
+        const stripeB = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.56, coachLength - 0.1), coachStripeMat);
+        stripeB.position.set(sx, 2.48, 0);
+        trainBodyGroup.add(stripeB);
+
+        const stripeA = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, coachLength - 0.1), coachAccentMat);
+        stripeA.position.set(sx, 2.86, 0);
+        trainBodyGroup.add(stripeA);
+
+        // Two boarding doors near ends
+        [-5.75, 5.75].forEach(dz => {
+          const door = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.92, 0.92), doorMat);
+          door.position.set(sx, 3.04, dz);
+          trainBodyGroup.add(door);
+          const doorWin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.62, 0.48), winMat);
+          doorWin.position.set(sx, 3.55, dz);
+          trainBodyGroup.add(doorWin);
+        });
+
+        // 7 sleek panoramic windows down the middle
+        [-4.2, -2.8, -1.4, 0.0, 1.4, 2.8, 4.2].forEach(wz => {
+          const win = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.80, 1.06), winMat);
+          win.position.set(sx, 3.56, wz);
+          trainBodyGroup.add(win);
+        });
+      });
+
+      // Curved rounded roof + Dual HVAC AC pods
+      const roof = new THREE.Mesh(new THREE.CylinderGeometry(2.25, 2.25, coachLength, 24, 1, false, 0, Math.PI), coachShellMat);
+      roof.rotation.z = Math.PI / 2;
+      roof.rotation.y = Math.PI / 2;
+      roof.scale.set(1.0, 0.24, 1.0);
+      roof.position.set(0, 4.46, 0);
+      trainBodyGroup.add(roof);
+
+      [-3.4, 3.4].forEach(hz => {
+        const hvac = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.30, 2.8), bogieMat);
+        hvac.position.set(0, 4.82, hz);
+        trainBodyGroup.add(hvac);
+      });
+
+      // Front & rear headlights + red tail marker lights
+      [-1.05, 1.05].forEach(hx => {
+        const lampF = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.14, 0.14, 0.08, 16),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a })
+        );
+        lampF.rotation.x = Math.PI / 2;
+        lampF.position.set(hx, 2.62, coachLength / 2 + 0.02);
+        trainBodyGroup.add(lampF);
+
+        const lampR = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.12, 0.12, 0.08, 16),
+          new THREE.MeshBasicMaterial({ color: 0xef4444 })
+        );
+        lampR.rotation.x = Math.PI / 2;
+        lampR.position.set(hx, 2.62, -coachLength / 2 - 0.02);
+        trainBodyGroup.add(lampR);
+      });
+
+      // Contact sparks pool for Break It mode
+      const sparkCount = 70;
+      const sparkGeo = new THREE.BufferGeometry();
+      const sparkPos = new Float32Array(sparkCount * 3);
+      const sparkVel = [];
+      for (let i = 0; i < sparkCount; i++) {
+        sparkPos[i * 3] = 0;
+        sparkPos[i * 3 + 1] = -10;
+        sparkPos[i * 3 + 2] = 0;
+        sparkVel.push({ x: 0, y: 0, z: 0, life: 0 });
+      }
+      sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+      const sparkMat = new THREE.PointsMaterial({ color: 0xffd166, size: 0.22, transparent: true, opacity: 0.95 });
+      const sparks = new THREE.Points(sparkGeo, sparkMat);
+      trainGroup.add(sparks);
+
+      // ============================================================
+      // SCENE 2: CONTAINER SHIP STABILITY
+      // ============================================================
+      const shipGroup = new THREE.Group();
+      shipGroup.visible = false;
+      scene.add(shipGroup);
+
+      // Animated Ocean Surface
+      const oceanGeo = new THREE.PlaneGeometry(42, 42, 32, 32);
+      oceanGeo.rotateX(-Math.PI / 2);
+      const oceanMat = new THREE.MeshStandardMaterial({
+        color: 0x0ea5e9,
+        emissive: 0x03263d,
+        roughness: 0.22,
+        metalness: 0.35,
+        flatShading: true
+      });
+      const ocean = new THREE.Mesh(oceanGeo, oceanMat);
+      ocean.position.y = 0;
+      shipGroup.add(ocean);
+
+      // Ship pivot (rotates around waterline)
+      const shipPivot = new THREE.Group();
+      shipPivot.position.set(0, 0.1, 0);
+      shipGroup.add(shipPivot);
+
+      // Hull (translucent when X-Ray > 0)
+      const hullMat = new THREE.MeshStandardMaterial({
+        color: 0x1e293b,
+        metalness: 0.45,
+        roughness: 0.5,
+        transparent: true,
+        opacity: 1.0
+      });
+      const keelMat = new THREE.MeshStandardMaterial({
+        color: 0xb91c1c,
+        metalness: 0.35,
+        roughness: 0.55,
+        transparent: true,
+        opacity: 1.0
+      });
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.35, 10.6), hullMat);
+      hull.position.y = 0.65;
+      shipPivot.add(hull);
+
+      const keel = new THREE.Mesh(new THREE.BoxGeometry(3.65, 0.72, 10.2), keelMat);
+      keel.position.y = -0.35;
+      shipPivot.add(keel);
+
+      // Bow wedge
+      const bow = new THREE.Mesh(new THREE.ConeGeometry(2.65, 2.5, 4), hullMat);
+      bow.rotation.x = Math.PI / 2;
+      bow.rotation.y = Math.PI / 4;
+      bow.scale.set(1.0, 1.0, 0.62);
+      bow.position.set(0, 0.55, 6.5);
+      shipPivot.add(bow);
+
+      // Bridge superstructure
+      const bridgeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4, metalness: 0.2, transparent: true, opacity: 1.0 });
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.6, 1.3), bridgeMat);
+      bridge.position.set(0, 2.55, -4.2);
+      shipPivot.add(bridge);
+
+      const bridgeWin = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.45, 1.35), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+      bridgeWin.position.set(0, 3.25, -4.2);
+      shipPivot.add(bridgeWin);
+
+      // Containers: 4 rows (Y) x 3 cols (X) x 3 bays (Z)
+      const containers = [];
+      const containerGeo = new THREE.BoxGeometry(1.04, 0.68, 2.0);
+      const colorHeavy = 0xef4444;  // Red
+      const colorMed   = 0xf59e0b;  // Amber
+      const colorLight = 0x06b6d4;  // Cyan
+
+      for (let row = 0; row < 4; row++) {
+        for (let col = -1; col <= 1; col++) {
+          for (let bay = -1; bay <= 1; bay++) {
+            const mat = new THREE.MeshStandardMaterial({ color: colorLight, roughness: 0.45, metalness: 0.25 });
+            const box = new THREE.Mesh(containerGeo, mat);
+            const baseX = col * 1.12;
+            const baseY = 1.7 + row * 0.72;
+            const baseZ = bay * 2.2 - 0.1;
+            box.position.set(baseX, baseY, baseZ);
+            shipPivot.add(box);
+            containers.push({ mesh: box, row, col, bay, baseX, baseY, baseZ });
+          }
+        }
+      }
+
+      // Diagonal X-Lashing Rods (visible in Normal mode)
+      const lashGroup = new THREE.Group();
+      const lashMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      const lashGeo = new THREE.CylinderGeometry(0.03, 0.03, 2.4, 6);
+      [-1.12, 1.12].forEach(zOff => {
+        const rod1 = new THREE.Mesh(lashGeo, lashMat);
+        rod1.position.set(1.72, 2.15, zOff * 1.9);
+        rod1.rotation.z = 0.62;
+        const rod2 = new THREE.Mesh(lashGeo, lashMat);
+        rod2.position.set(1.72, 2.15, zOff * 1.9);
+        rod2.rotation.z = -0.62;
+        lashGroup.add(rod1, rod2);
+      });
+      shipPivot.add(lashGroup);
+
+      // Glowing Center of Gravity (CoG) orb + ring
+      const cogMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+      const cogOrb = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 20), cogMat);
+      cogOrb.position.set(0, 1.15, 0);
+      shipPivot.add(cogOrb);
+
+      const cogHalo = new THREE.Mesh(
+        new THREE.TorusGeometry(0.56, 0.05, 10, 28),
+        new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.85 })
+      );
+      cogOrb.add(cogHalo);
+
+      // Center of Buoyancy marker (stays low at waterline)
+      const cobOrb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      cobOrb.position.set(0, 0.05, 0);
+      shipPivot.add(cobOrb);
+
+      function applyContainerWeightColors() {
+        containers.forEach(c => {
+          let color;
+          if (!state.broken) {
+            // SAFE: Heavy red at bottom (row 0..1), Amber mid (row 2), Light cyan top (row 3)
+            color = c.row === 0 ? colorHeavy : (c.row <= 2 ? colorMed : colorLight);
+          } else {
+            // BROKEN: Heavy red stacked at TOP (row 2..3), Light cyan at bottom (row 0..1)
+            color = c.row >= 2 ? colorHeavy : (c.row === 1 ? colorMed : colorLight);
+          }
+          c.mesh.material.color.setHex(color);
+        });
+        lashGroup.visible = !state.broken;
+        cogOrb.material.color.setHex(state.broken ? 0xef4444 : 0xfacc15);
+        cogHalo.material.color.setHex(state.broken ? 0xfca5a5 : 0xfef08a);
+      }
+      applyContainerWeightColors();
+
+
+      // ============================================================
+      // SCENE 3: AIRBAG 30ms — COCKPIT CUTAWAY (UPGRADED)
+      // ============================================================
+      const airbagGroup = new THREE.Group();
+      airbagGroup.visible = false;
+      scene.add(airbagGroup);
+
+      // Sleek studio floor & car cabin base chassis
+      const abFloor = new THREE.Mesh(
+        new THREE.BoxGeometry(10.5, 0.28, 5.4),
+        new THREE.MeshStandardMaterial({ color: 0x101724, roughness: 0.9, metalness: 0.12 })
+      );
+      abFloor.position.set(0.1, -0.34, 0);
+      airbagGroup.add(abFloor);
+      const abGrid = new THREE.GridHelper(14, 14, 0x26344b, 0x162030);
+      abGrid.position.y = -0.19;
+      airbagGroup.add(abGrid);
+
+      // Lower chassis rocker sill strip (gives unmistakable car cutaway feel)
+      const sillMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.38 });
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.26, 2.55), sillMat);
+      sill.position.set(0.05, -0.05, 0);
+      airbagGroup.add(sill);
+
+      // Footwell pedals
+      const pedalMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 });
+      const brakePedal = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 0.22), pedalMat);
+      brakePedal.position.set(-1.95, 0.36, 0.2);
+      brakePedal.rotation.z = 0.38;
+      airbagGroup.add(brakePedal);
+      const gasPedal = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.62, 0.16), pedalMat);
+      gasPedal.position.set(-2.05, 0.34, -0.22);
+      gasPedal.rotation.z = 0.45;
+      airbagGroup.add(gasPedal);
+
+      // Sculpted Dashboard Cowl (fades nicely with X-Ray slider)
+      const dashMat = new THREE.MeshStandardMaterial({
+        color: 0x1b2434, roughness: 0.5, metalness: 0.28, transparent: true, opacity: 1.0
+      });
+      const dashLower = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.45, 3.1), dashMat);
+      dashLower.position.set(-2.25, 0.82, 0);
+      airbagGroup.add(dashLower);
+
+      const dashUpper = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.55, 3.2), dashMat);
+      dashUpper.position.set(-2.15, 1.68, 0);
+      dashUpper.rotation.z = -0.14;
+      airbagGroup.add(dashUpper);
+
+      // Front Firewall / Bumper nose panel
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.4, transparent: true, opacity: 0.92 });
+      const firewall = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.85, 3.0), wallMat);
+      firewall.position.set(-3.18, 0.95, 0);
+      airbagGroup.add(firewall);
+
+      // Sloped A-Pillar + Tinted Windshield Glass
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.35 });
+      [-1.48, 1.48].forEach(zSide => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.35, 0.16), pillarMat);
+        pillar.position.set(-2.12, 2.75, zSide);
+        pillar.rotation.z = -0.68;
+        airbagGroup.add(pillar);
+      });
+      const glassMat = new THREE.MeshStandardMaterial({
+        color: 0x38bdf8, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.18, side: THREE.DoubleSide
+      });
+      const windshield = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 2.9), glassMat);
+      windshield.position.set(-2.12, 2.75, 0);
+      windshield.rotation.y = Math.PI / 2;
+      windshield.rotation.x = -0.68;
+      airbagGroup.add(windshield);
+
+      // Digital Gauge Cluster Glow Screen inside dashboard
+      const gaugeScreen = new THREE.Mesh(
+        new THREE.BoxGeometry(0.06, 0.34, 0.95),
+        new THREE.MeshBasicMaterial({ color: 0x0ea5e9 })
+      );
+      gaugeScreen.position.set(-1.35, 1.62, 0);
+      gaugeScreen.rotation.z = -0.2;
+      airbagGroup.add(gaugeScreen);
+
+      // Front Bumper Crash Sensor (glows bright amber/white on impact)
+      const sensorMat = new THREE.MeshStandardMaterial({
+        color: 0xf59e0b, emissive: 0x7c2d12, emissiveIntensity: 0.7, metalness: 0.6, roughness: 0.25
+      });
+      const sensorBox = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.34, 0.52), sensorMat);
+      sensorBox.position.set(-3.45, 0.58, 0);
+      airbagGroup.add(sensorBox);
+
+      // Signal Harness Wire from Sensor → Steering Column
+      const wirePts = [
+        new THREE.Vector3(-3.32, 0.58, 0),
+        new THREE.Vector3(-2.65, 0.82, 0),
+        new THREE.Vector3(-1.95, 1.18, 0),
+        new THREE.Vector3(-1.05, 1.48, 0)
+      ];
+      const wireCurve = new THREE.CatmullRomCurve3(wirePts);
+      const wireMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(wireCurve, 24, 0.045, 8, false),
+        new THREE.MeshBasicMaterial({ color: 0x06b6d4 })
+      );
+      airbagGroup.add(wireMesh);
+
+      // Glowing electric signal pulse orb traveling along the wire!
+      const pulseOrb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 14, 14),
+        new THREE.MeshBasicMaterial({ color: 0xfef08a })
+      );
+      pulseOrb.visible = false;
+      airbagGroup.add(pulseOrb);
+
+      // Steering Column Shaft
+      const colShaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.14, 0.18, 1.65, 20),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.88, roughness: 0.22 })
+      );
+      colShaft.rotation.z = 1.24;
+      colShaft.position.set(-1.32, 1.38, 0);
+      airbagGroup.add(colShaft);
+
+      // Steering Wheel Assembly
+      const wheelPivot = new THREE.Group();
+      wheelPivot.position.set(-0.62, 1.68, 0);
+      wheelPivot.rotation.z = -0.34;
+      airbagGroup.add(wheelPivot);
+
+      const swRim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.76, 0.085, 16, 40),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.52, metalness: 0.25 })
+      );
+      swRim.rotation.y = Math.PI / 2;
+      wheelPivot.add(swRim);
+
+      // Sporty 3-spoke design
+      const spokeMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.72, roughness: 0.3 });
+      const swSpokeH = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 1.44), spokeMat);
+      wheelPivot.add(swSpokeH);
+      const swSpokeB = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.14), spokeMat);
+      swSpokeB.position.y = -0.36;
+      wheelPivot.add(swSpokeB);
+
+      // Fixed inner hub housing
+      const abHubMat = new THREE.MeshStandardMaterial({
+        color: 0x1e293b, roughness: 0.45, metalness: 0.35, transparent: true, opacity: 1.0
+      });
+      const abHub = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.22, 24), abHubMat);
+      abHub.rotation.z = Math.PI / 2;
+      abHub.position.x = -0.02;
+      wheelPivot.add(abHub);
+
+      // Two Hinged Burst Flap Doors (physically fly open when igniter fires!)
+      const flapMat = new THREE.MeshStandardMaterial({
+        color: 0x334155, roughness: 0.45, metalness: 0.3, transparent: true, opacity: 1.0
+      });
+      const topFlapPivot = new THREE.Group();
+      topFlapPivot.position.set(0.11, 0.28, 0);
+      const topFlap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.28, 0.56), flapMat);
+      topFlap.position.set(0, -0.14, 0);
+      topFlapPivot.add(topFlap);
+      wheelPivot.add(topFlapPivot);
+
+      const botFlapPivot = new THREE.Group();
+      botFlapPivot.position.set(0.11, -0.28, 0);
+      const botFlap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.28, 0.56), flapMat);
+      botFlap.position.set(0, 0.14, 0);
+      botFlapPivot.add(botFlap);
+      wheelPivot.add(botFlapPivot);
+
+      // Internal Gas Canister & Igniter Pill (clearly visible via X-Ray & burst flaps)
+      const canister = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.17, 0.17, 0.24, 24),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.78, roughness: 0.22 })
+      );
+      canister.rotation.z = Math.PI / 2;
+      canister.position.x = -0.04;
+      wheelPivot.add(canister);
+
+      const igniterMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+      const igniter = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), igniterMat);
+      igniter.position.x = 0.08;
+      wheelPivot.add(igniter);
+
+      // Sculpted Multi-Part Pleated Airbag Cushion (Pillow + Recessed Seam Ring)
+      const bagGroup = new THREE.Group();
+      bagGroup.position.set(0.32, 0.0, 0);
+      bagGroup.scale.set(0.01, 0.01, 0.01);
+      wheelPivot.add(bagGroup);
+
+      const bagMat = new THREE.MeshStandardMaterial({
+        color: 0xf8fafc,
+        emissive: 0x334155,
+        emissiveIntensity: 0.08,
+        roughness: 0.78,
+        metalness: 0.04,
+        transparent: true,
+        opacity: 0.94
+      });
+      // Main flattened pillow dome
+      const bagCore = new THREE.Mesh(new THREE.SphereGeometry(0.86, 32, 24), bagMat);
+      bagCore.scale.set(0.82, 1.08, 1.08);
+      bagGroup.add(bagCore);
+
+      // Stitched fabric seam band wrapping around the cushion perimeter
+      const seamMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85, transparent: true, opacity: 0.9 });
+      const seamRing = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.032, 10, 36), seamMat);
+      seamRing.rotation.y = Math.PI / 2;
+      seamRing.scale.set(1.06, 1.04, 1.0);
+      bagGroup.add(seamRing);
+
+      // Subtle inner tether dimple ring on driver-facing side
+      const dimpleRing = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.025, 10, 24), seamMat);
+      dimpleRing.rotation.y = Math.PI / 2;
+      dimpleRing.position.x = 0.67;
+      bagGroup.add(dimpleRing);
+
+      // Cyan Back Vent Ports (clearly visible in Normal mode, disappear in Break It mode)
+      const ventGroup = new THREE.Group();
+      const ventMat = new THREE.MeshBasicMaterial({ color: 0x06b6d4 });
+      [-0.58, 0.58].forEach(zOff => {
+        const vPort = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.038, 12, 24), ventMat);
+        vPort.position.set(-0.18, 0.06, zOff);
+        vPort.rotation.y = Math.PI * 0.36;
+        ventGroup.add(vPort);
+      });
+      bagGroup.add(ventGroup);
+
+      // Nitrogen Gas Jet & Vent Exhaust Particles
+      const gasCount = 110;
+      const gasGeo = new THREE.BufferGeometry();
+      const gasPos = new Float32Array(gasCount * 3);
+      const gasVel = [];
+      for (let i = 0; i < gasCount; i++) {
+        gasPos[i * 3] = 0; gasPos[i * 3 + 1] = -20; gasPos[i * 3 + 2] = 0;
+        gasVel.push({ x: 0, y: 0, z: 0, life: 0 });
+      }
+      gasGeo.setAttribute('position', new THREE.BufferAttribute(gasPos, 3));
+      const gasMat = new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.17, transparent: true, opacity: 0.92 });
+      const gasPoints = new THREE.Points(gasGeo, gasMat);
+      wheelPivot.add(gasPoints);
+
+      // Articulated Bucket Seat + Crash Test Dummy
+      const dummyGroup = new THREE.Group();
+      dummyGroup.position.set(1.48, 0.08, 0);
+      airbagGroup.add(dummyGroup);
+
+      const seatMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.82, metalness: 0.1 });
+      const seatBase = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.28, 1.32), seatMat);
+      seatBase.position.set(0.12, 0.34, 0);
+      dummyGroup.add(seatBase);
+
+      const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.95, 1.24), seatMat);
+      seatBack.position.set(0.68, 1.32, 0);
+      seatBack.rotation.z = -0.15;
+      dummyGroup.add(seatBack);
+
+      const headrest = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.44, 0.68), seatMat);
+      headrest.position.set(0.86, 2.48, 0);
+      headrest.rotation.z = -0.08;
+      dummyGroup.add(headrest);
+
+      // Hinged Upper Dummy Assembly
+      const dummyPivot = new THREE.Group();
+      dummyPivot.position.set(0.18, 0.58, 0);
+      dummyGroup.add(dummyPivot);
+
+      // Torso with chest bolster plate
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.42, metalness: 0.15 });
+      const jointMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.3 });
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.31, 1.15, 22), bodyMat);
+      torso.scale.set(0.75, 1.0, 1.15);
+      torso.position.set(0, 0.62, 0);
+      dummyPivot.add(torso);
+
+      // Orange safety chest rib-band + diagonal seatbelt stripe
+      const chestBand = new THREE.Mesh(
+        new THREE.BoxGeometry(0.56, 0.16, 0.72),
+        new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 })
+      );
+      chestBand.position.set(-0.02, 0.78, 0);
+      dummyPivot.add(chestBand);
+
+      // Articulated shoulders & arms reaching toward the steering wheel
+      [-0.46, 0.46].forEach(zSide => {
+        const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), jointMat);
+        shoulder.position.set(0.0, 1.08, zSide);
+        dummyPivot.add(shoulder);
+
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 1.16, 12), bodyMat);
+        arm.rotation.z = 1.38;
+        arm.position.set(-0.56, 1.04, zSide * 0.94);
+        dummyPivot.add(arm);
+      });
+
+      // Flexible Neck Pivot
+      const neckPivot = new THREE.Group();
+      neckPivot.position.set(-0.02, 1.24, 0);
+      dummyPivot.add(neckPivot);
+
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.24, 16), jointMat);
+      neck.position.set(0, 0.12, 0);
+      neckPivot.add(neck);
+
+      // Crash-Test Dummy Head with Classic Black/Yellow Fiducial Bands
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.32, 24, 24),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.34, metalness: 0.12 })
+      );
+      head.scale.set(0.95, 1.08, 0.92);
+      head.position.set(-0.02, 0.48, 0);
+      neckPivot.add(head);
+
+      const headRingH = new THREE.Mesh(new THREE.TorusGeometry(0.305, 0.022, 8, 28), jointMat);
+      headRingH.rotation.x = Math.PI / 2;
+      headRingH.position.set(-0.02, 0.48, 0);
+      neckPivot.add(headRingH);
+
+      const headRingV = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.02, 8, 28), jointMat);
+      headRingV.rotation.y = Math.PI / 2;
+      headRingV.position.set(-0.02, 0.48, 0);
+      neckPivot.add(headRingV);
+
+      function emitGas(isVent) {
+        for (let i = 0; i < gasCount; i++) {
+          if (gasVel[i].life <= 0) {
+            const p = gasGeo.attributes.position.array;
+            if (!isVent) {
+              p[i * 3] = 0.12;
+              p[i * 3 + 1] = (Math.random() - 0.5) * 0.22;
+              p[i * 3 + 2] = (Math.random() - 0.5) * 0.22;
+              gasVel[i].x = 2.6 + Math.random() * 2.8;
+              gasVel[i].y = (Math.random() - 0.5) * 2.0;
+              gasVel[i].z = (Math.random() - 0.5) * 2.0;
+              gasVel[i].life = 0.24 + Math.random() * 0.18;
+            } else {
+              const side = Math.random() < 0.5 ? -1 : 1;
+              p[i * 3] = 0.34;
+              p[i * 3 + 1] = 0.08;
+              p[i * 3 + 2] = side * 0.58;
+              gasVel[i].x = -0.8 + (Math.random() - 0.5) * 0.5;
+              gasVel[i].y = 0.5 + Math.random() * 0.9;
+              gasVel[i].z = side * (1.8 + Math.random() * 1.5);
+              gasVel[i].life = 0.34 + Math.random() * 0.24;
+            }
+            break;
+          }
+        }
+      }
+
+      // ============================================================
+      // UI BINDINGS & RENDER SYNC
+      // ============================================================
+      const el = (id) => document.getElementById(id);
+
+      function syncUI() {
+        const isTrain = state.mode === 'train';
+        const isShip = state.mode === 'ship';
+        const isAirbag = state.mode === 'airbag';
+
+        // Tabs
+        el('tab-train').className = isTrain
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap bg-amber-400 text-slate-950 shadow'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap glass text-slate-300 hover:text-white hover:bg-white/10';
+        el('tab-ship').className = isShip
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap bg-amber-400 text-slate-950 shadow'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap glass text-slate-300 hover:text-white hover:bg-white/10';
+        el('tab-airbag').className = isAirbag
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap bg-amber-400 text-slate-950 shadow'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap glass text-slate-300 hover:text-white hover:bg-white/10';
+
+        // Scene visibility
+        trainGroup.visible = isTrain;
+        shipGroup.visible = isShip;
+        airbagGroup.visible = isAirbag;
+
+        // Normal vs Break It buttons
+        el('btn-normal').className = !state.broken
+          ? 'px-3 py-2.5 rounded-xl text-xs font-extrabold transition bg-emerald-500 text-slate-950 shadow-lg'
+          : 'px-3 py-2.5 rounded-xl text-xs font-extrabold transition bg-white/10 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/20';
+        el('btn-break').className = state.broken
+          ? 'px-3 py-2.5 rounded-xl text-xs font-extrabold transition bg-red-500 text-white shadow-lg pulse-danger'
+          : 'px-3 py-2.5 rounded-xl text-xs font-extrabold transition bg-white/10 text-red-300 border border-red-400/40 hover:bg-red-500/20';
+
+        // Status badge & copy
+        el('status-dot').className = `w-2.5 h-2.5 rounded-full shrink-0 ${state.broken ? 'bg-red-500' : 'bg-emerald-400'}`;
+        const breakBanner = el('break-banner');
+
+        if (isTrain) {
+          coneWheelGroupL.visible = !state.broken;
+          coneWheelGroupR.visible = !state.broken;
+          flatWheelGroupL.visible = state.broken;
+          flatWheelGroupR.visible = state.broken;
+
+          el('status-text').textContent = state.broken
+            ? 'FLAT WHEELS · SKID + FLANGE SLAM'
+            : 'CONED WHEELS · SELF-CENTERING';
+          breakBanner.textContent = '⚠ WHEEL SKID + SPARKS!';
+          breakBanner.classList.toggle('hidden', !state.broken);
+
+          el('scene-legend').innerHTML = `
+            <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-400"></i> Big Inner Radius</span>
+            <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-cyan-400"></i> Small Outer Radius</span>
+          `;
+
+          el('exp-title').textContent = 'How Trains Turn Without Turning Wheels';
+          el('exp-subtitle').innerHTML = 'Train wheels sit on one solid steel axle. Toggle <strong class="text-red-400">Break It</strong> to swap in flat wheels and watch them skid and spark.';
+          el('xray-hint').textContent = 'Slide to fade the wheels and reveal the solid locked steel shaft inside.';
+          el('param-label').textContent = '⚡ Speed / Slow-Mo';
+          el('param-val').textContent = (state.param / 100).toFixed(1) + '×';
+          el('param-hint').textContent = 'Slow down to 0.2× to study the wheel shift or speed up to test stress.';
+          el('aha-text').innerHTML = 'Because both wheels are welded to one solid axle, they spin at the exact same RPM. On a curve, the outer rail is longer. The cone shape shifts the axle slightly outward so the outer wheel rolls on its <strong>bigger</strong> inner edge while the inner wheel rolls on its <strong>smaller</strong> outer edge — zero skidding!';
+
+          el('stat1-label').textContent = 'Outer Radius';
+          el('stat2-label').textContent = 'Inner Radius';
+          el('stat3-label').textContent = 'Skid Stress';
+          el('stat4-label').textContent = 'Safety State';
+
+          if (!state.broken) {
+            el('stat1-val').textContent = '1.18 m';
+            el('stat1-val').className = 'text-xl font-extrabold text-amber-400 mt-1';
+            el('stat1-sub').textContent = 'Covers longer rail';
+            el('stat2-val').textContent = '0.84 m';
+            el('stat2-val').className = 'text-xl font-extrabold text-cyan-400 mt-1';
+            el('stat2-sub').textContent = 'Covers shorter rail';
+            el('stat3-val').textContent = '4%';
+            el('stat3-val').className = 'text-xl font-extrabold text-emerald-400 mt-1';
+            el('stat3-sub').textContent = 'Zero skid';
+            el('stat4-val').textContent = 'SAFE';
+            el('stat4-val').className = 'text-base font-extrabold text-emerald-400 mt-1';
+            el('stat4-sub').textContent = 'Self-centering';
+          } else {
+            el('stat1-val').textContent = '0.98 m';
+            el('stat1-val').className = 'text-xl font-extrabold text-red-400 mt-1';
+            el('stat1-sub').textContent = 'Locked equal size';
+            el('stat2-val').textContent = '0.98 m';
+            el('stat2-val').className = 'text-xl font-extrabold text-red-400 mt-1';
+            el('stat2-sub').textContent = 'Forces wheel slip';
+            el('stat3-val').textContent = Math.min(99, Math.round(62 + (state.param / 200) * 35)) + '%';
+            el('stat3-val').className = 'text-xl font-extrabold text-red-400 mt-1';
+            el('stat3-sub').textContent = 'Sparks & wear';
+            el('stat4-val').textContent = 'DERAIL RISK';
+            el('stat4-val').className = 'text-base font-extrabold text-red-400 mt-1';
+            el('stat4-sub').textContent = 'Flange slams rail';
+          }
+        } else if (isShip) {
+          applyContainerWeightColors();
+          el('status-text').textContent = state.broken
+            ? 'TOP-HEAVY · NO LASHING RODS'
+            : 'HEAVY BOTTOM · LOW CoG STABLE';
+          breakBanner.textContent = '⚠ HIGH CoG · CAPSIZE RISK!';
+          breakBanner.classList.toggle('hidden', !state.broken);
+
+          el('scene-legend').innerHTML = `
+            <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-red-500"></i> Heavy</span>
+            <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-cyan-400"></i> Empty/Light</span>
+            <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-full bg-yellow-400"></i> Center of Gravity</span>
+          `;
+
+          el('exp-title').textContent = 'How Container Ships Stack 20,000 Boxes Safely';
+          el('exp-subtitle').innerHTML = 'Heavy steel boxes belong at the bottom. Hit <strong class="text-red-400">Break It</strong> to stack them on top and remove the X-lashing rods.';
+          el('xray-hint').textContent = 'Slide to make the hull transparent and track the glowing Center of Gravity orb.';
+          el('param-label').textContent = '🌊 Wave Roughness';
+          el('param-val').textContent = state.param < 70 ? 'Calm' : (state.param < 140 ? 'Moderate' : 'Storm');
+          el('param-hint').textContent = 'Crank waves up to Storm to test how low vs high weight reacts.';
+          el('aha-text').innerHTML = 'Heaviest containers go at the bottom so the glowing <strong>Center of Gravity (CoG)</strong> stays low near the hull. When a wave tilts the ship, gravity pulls it straight back upright. Stack heavy boxes on top, and the high CoG tips the ship further — risking a full capsize!';
+
+          el('stat1-label').textContent = 'CoG Height';
+          el('stat2-label').textContent = 'Max Wave Tilt';
+          el('stat3-label').textContent = 'Lashing Rods';
+          el('stat4-label').textContent = 'Safety State';
+
+          const rough = state.param / 100;
+          if (!state.broken) {
+            el('stat1-val').textContent = 'LOW';
+            el('stat1-val').className = 'text-xl font-extrabold text-amber-400 mt-1';
+            el('stat1-sub').textContent = 'Heavy base';
+            el('stat2-val').textContent = Math.round(6 + rough * 9) + '°';
+            el('stat2-val').className = 'text-xl font-extrabold text-cyan-400 mt-1';
+            el('stat2-sub').textContent = 'Snaps upright';
+            el('stat3-val').textContent = 'LOCKED';
+            el('stat3-val').className = 'text-xl font-extrabold text-emerald-400 mt-1';
+            el('stat3-sub').textContent = 'X-bracing active';
+            el('stat4-val').textContent = 'STABLE';
+            el('stat4-val').className = 'text-base font-extrabold text-emerald-400 mt-1';
+            el('stat4-sub').textContent = 'Safe crossing';
+          } else {
+            el('stat1-val').textContent = 'HIGH';
+            el('stat1-val').className = 'text-xl font-extrabold text-red-400 mt-1';
+            el('stat1-sub').textContent = 'Top-heavy stack';
+            el('stat2-val').textContent = Math.round(18 + rough * 22) + '°';
+            el('stat2-val').className = 'text-xl font-extrabold text-red-400 mt-1';
+            el('stat2-sub').textContent = 'Over-rolling';
+            el('stat3-val').textContent = 'OFF';
+            el('stat3-val').className = 'text-xl font-extrabold text-red-400 mt-1';
+            el('stat3-sub').textContent = 'Boxes sliding';
+            el('stat4-val').textContent = 'CAPSIZE RISK';
+            el('stat4-val').className = 'text-base font-extrabold text-red-400 mt-1';
+            el('stat4-sub').textContent = 'Critical tilt';
+          }
+        } else {
+          // AIRBAG 30ms UI
+          el('status-text').textContent = state.broken
+            ? 'NO VENTS · ROCK-HARD BOUNCE'
+            : 'VENTED AIRBAG · 30ms DEPLOY';
+          breakBanner.textContent = '⚠ NO VENT · WHIPLASH BOUNCE!';
+          breakBanner.classList.toggle('hidden', !state.broken);
+
+          el('scene-legend').innerHTML = `
+            <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-400"></i> Crash Sensor / Igniter</span>
+            <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-cyan-400"></i> Nitrogen Vent Holes</span>
+          `;
+
+          el('exp-title').textContent = 'How an Airbag Saves You in 0.03 Seconds';
+          el('exp-subtitle').innerHTML = 'Nitrogen gas fills the cushion in 30 ms — 5× faster than a blink. Hit <strong class="text-red-400">Break It</strong> to seal the back vent holes and watch the dummy bounce.';
+          el('xray-hint').textContent = 'Slide to fade the steering hub & dash and inspect the gas canister and crash sensor inside.';
+          el('param-label').textContent = '⏱ Slow-Mo Replay';
+          el('param-val').textContent = (state.param / 100).toFixed(1) + '×';
+          el('param-hint').textContent = 'Slow down to 0.2× to watch the 0 → 30 ms inflation & vent sequence.';
+          el('aha-text').innerHTML = 'A fully inflated airbag lasts less than a blink. Its secret is the tiny <strong>vent holes</strong> on the back: the moment your head hits, nitrogen gas rushes out so the bag deflates softly around you instead of rebounding like a brick wall!';
+
+          el('stat1-label').textContent = 'Deploy Time';
+          el('stat2-label').textContent = 'Gas Speed';
+          el('stat3-label').textContent = 'Vent Holes';
+          el('stat4-label').textContent = 'Safety State';
+
+          el('stat1-val').textContent = '30 ms';
+          el('stat1-val').className = 'text-xl font-extrabold text-amber-400 mt-1';
+          el('stat1-sub').textContent = '5× faster than blink';
+          el('stat2-val').textContent = '300 km/h';
+          el('stat2-val').className = 'text-xl font-extrabold text-cyan-400 mt-1';
+          el('stat2-sub').textContent = 'Nitrogen blast';
+
+          if (!state.broken) {
+            el('stat3-val').textContent = 'OPEN';
+            el('stat3-val').className = 'text-xl font-extrabold text-emerald-400 mt-1';
+            el('stat3-sub').textContent = 'Soft gas release';
+            el('stat4-val').textContent = 'CUSHIONED';
+            el('stat4-val').className = 'text-base font-extrabold text-emerald-400 mt-1';
+            el('stat4-sub').textContent = 'Head absorbs safely';
+            ventGroup.visible = true;
+            bagMat.color.setHex(0xf8fafc);
+            gasMat.color.setHex(0x38bdf8);
+          } else {
+            el('stat3-val').textContent = 'SEALED';
+            el('stat3-val').className = 'text-xl font-extrabold text-red-400 mt-1';
+            el('stat3-sub').textContent = 'Pressure trapped';
+            el('stat4-val').textContent = 'BOUNCE RISK';
+            el('stat4-val').className = 'text-base font-extrabold text-red-400 mt-1';
+            el('stat4-sub').textContent = 'Violent rebound';
+            ventGroup.visible = false;
+            bagMat.color.setHex(0xfecaca);
+            gasMat.color.setHex(0xef4444);
+          }
+        }
+
+        // X-Ray visual update
+        const xrayRatio = state.xray / 100;
+        el('xray-val').textContent = state.xray + '%';
+        const wheelOp = 1.0 - xrayRatio * 0.78;
+        coneMaterials.forEach(m => { m.opacity = wheelOp; });
+        flatMaterials.forEach(m => { m.opacity = wheelOp; });
+        collarMat.opacity = 0.92 - xrayRatio * 0.78;
+
+        const hullOp = 1.0 - xrayRatio * 0.76;
+        hullMat.opacity = hullOp;
+        keelMat.opacity = hullOp;
+        bridgeMat.opacity = 1.0 - xrayRatio * 0.55;
+
+        const abOp = 1.0 - xrayRatio * 0.82;
+        abHubMat.opacity = abOp;
+        flapMat.opacity = abOp;
+        dashMat.opacity = 1.0 - xrayRatio * 0.72;
+        wallMat.opacity = 0.92 - xrayRatio * 0.72;
+        bagMat.opacity = 0.94 - xrayRatio * 0.44;
+        seamMat.opacity = 0.90 - xrayRatio * 0.44;
+        el('ab-timer-pill').classList.toggle('hidden', !isAirbag);
+        el('btn-snap-wheel').classList.toggle('hidden', !isTrain || !wheelDrag.customPlaced);
+        el('btn-train-body').classList.toggle('hidden', !isTrain);
+        trainBodyGroup.visible = isTrain && state.showTrain;
+        axleAssembly.visible = !state.showTrain || wheelDrag.customPlaced;
+        el('train-body-label').textContent = state.showTrain ? '🚆 With Train' : '🚆 Without Train';
+        el('train-body-dot').className = `w-2 h-2 rounded-full ${state.showTrain ? 'bg-emerald-400' : 'bg-slate-400'}`;
+        // X-Ray slider makes coach shell ghost-transparent so wheelset stays visible!
+        const tbAlpha = 0.88 - xrayRatio * 0.72;
+        coachShellMat.opacity = Math.max(0.14, tbAlpha);
+        coachStripeMat.opacity = Math.max(0.16, 0.90 - xrayRatio * 0.70);
+        coachAccentMat.opacity = Math.max(0.18, 0.90 - xrayRatio * 0.68);
+        bogieMat.opacity = Math.max(0.20, 0.95 - xrayRatio * 0.68);
+        winMat.opacity = Math.max(0.14, 0.82 - xrayRatio * 0.66);
+
+        // Quiz sync
+        const q = QUIZZES[state.mode];
+        el('quiz-question').textContent = q.question;
+        el('quiz-opt-a').textContent = q.options[0];
+        el('quiz-opt-b').textContent = q.options[1];
+
+        const ans = state.quizAnswered[state.mode];
+        const optA = el('quiz-opt-a');
+        const optB = el('quiz-opt-b');
+        const fb = el('quiz-feedback');
+        [optA, optB].forEach((btn, idx) => {
+          btn.className = 'px-3 py-2 rounded-xl glass text-xs font-bold text-slate-100 hover:bg-white/10 transition text-left';
+          if (ans !== null && idx === q.correct) {
+            btn.className = 'px-3 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400 text-xs font-bold text-emerald-200 text-left';
+          } else if (ans === idx && idx !== q.correct) {
+            btn.className = 'px-3 py-2 rounded-xl bg-red-500/25 border border-red-400 text-xs font-bold text-red-200 text-left';
+          }
+        });
+        if (ans === null) {
+          fb.classList.add('hidden');
+          el('quiz-score').textContent = 'Tap an answer';
+        } else {
+          fb.classList.remove('hidden');
+          const right = ans === q.correct;
+          fb.textContent = right ? '✓ ' + q.explainRight : '✗ ' + q.explainWrong;
+          fb.className = `text-[11px] mt-2 font-medium ${right ? 'text-emerald-300' : 'text-amber-300'}`;
+          el('quiz-score').textContent = right ? 'Nailed it!' : 'Try the Break It button';
+        }
+      }
+
+      // Wire events
+      el('btn-train-body').addEventListener('click', () => {
+        state.showTrain = !state.showTrain;
+        if (state.showTrain && orbit.desiredRadius < 16.0) orbit.desiredRadius = 16.5;
+        if (!state.showTrain && orbit.desiredRadius > 9.5) orbit.desiredRadius = 8.8;
+        playClickTone(state.showTrain ? 540 : 400, 0.08);
+        syncUI();
+      });
+      el('btn-snap-wheel').addEventListener('click', () => {
+        wheelDrag.customPlaced = false;
+        wheelDrag.active = false;
+        wheelDrag.pos.set(0, 0.99, 0);
+        el('btn-snap-wheel').classList.add('hidden');
+        playClickTone(660, 0.08);
+      });
+      el('tab-train').addEventListener('click', () => {
+        state.mode = 'train';
+        state.broken = false;
+        applyCameraPreset('iso');
+        playClickTone(440, 0.08);
+        syncUI();
+      });
+      el('tab-ship').addEventListener('click', () => {
+        state.mode = 'ship';
+        state.broken = false;
+        applyCameraPreset('iso');
+        playClickTone(392, 0.08);
+        syncUI();
+      });
+      el('tab-airbag').addEventListener('click', () => {
+        state.mode = 'airbag';
+        state.broken = false;
+        state.simTime = 0;
+        applyCameraPreset('iso');
+        playClickTone(523, 0.08);
+        syncUI();
+      });
+      el('btn-normal').addEventListener('click', () => {
+        state.broken = false;
+        playClickTone(523, 0.1);
+        syncUI();
+      });
+      el('btn-break').addEventListener('click', () => {
+        state.broken = true;
+        playClickTone(196, 0.18);
+        syncUI();
+      });
+      el('btn-play').addEventListener('click', () => {
+        state.paused = !state.paused;
+        el('btn-play').textContent = state.paused ? '▶ Play' : '⏸ Pause';
+        playClickTone(330, 0.06);
+      });
+      el('btn-sound').addEventListener('click', () => {
+        ensureAudio();
+        state.soundOn = !state.soundOn;
+        el('sound-icon').textContent = state.soundOn ? '🔊' : '🔇';
+        el('sound-label').textContent = state.soundOn ? 'SFX On' : 'SFX Off';
+        if (state.soundOn) playClickTone(587, 0.08);
+      });
+      el('slider-xray').addEventListener('input', (e) => {
+        state.xray = Number(e.target.value);
+        syncUI();
+      });
+      el('slider-param').addEventListener('input', (e) => {
+        state.param = Number(e.target.value);
+        syncUI();
+      });
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyCameraPreset(btn.dataset.cam);
+          playClickTone(480, 0.05);
+        });
+      });
+      el('quiz-opt-a').addEventListener('click', () => {
+        state.quizAnswered[state.mode] = 0;
+        playClickTone(QUIZZES[state.mode].correct === 0 ? 660 : 220, 0.12);
+        syncUI();
+      });
+      el('quiz-opt-b').addEventListener('click', () => {
+        state.quizAnswered[state.mode] = 1;
+        playClickTone(QUIZZES[state.mode].correct === 1 ? 660 : 220, 0.12);
+        syncUI();
+      });
+
+      // Resize handler
+      function resizeRenderer() {
+        const w = wrap.clientWidth || 640;
+        const h = wrap.clientHeight || 360;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      window.addEventListener('resize', resizeRenderer);
+      resizeRenderer();
+      applyCameraPreset('iso');
+      syncUI();
+
+      // ============================================================
+      // MAIN ANIMATION LOOP
+      // ============================================================
+      let lastTs = performance.now();
+      let rafId = null;
+
+      function emitSpark(x, y, z) {
+        for (let i = 0; i < sparkCount; i++) {
+          if (sparkVel[i].life <= 0) {
+            const p = sparkGeo.attributes.position.array;
+            p[i * 3] = x + (Math.random() - 0.5) * 0.14;
+            p[i * 3 + 1] = y + Math.random() * 0.08;
+            p[i * 3 + 2] = z + (Math.random() - 0.5) * 0.16;
+            sparkVel[i].x = (Math.random() - 0.5) * 3.8;
+            sparkVel[i].y = 1.6 + Math.random() * 3.2;
+            sparkVel[i].z = -2.2 - Math.random() * 3.0;
+            sparkVel[i].life = 0.28 + Math.random() * 0.35;
+            break;
+          }
+        }
+      }
+
+      function animate(ts) {
+        rafId = requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        if (!state.paused) {
+          const factor = (state.mode === 'train' || state.mode === 'airbag') ? (state.param / 100) : 1.0;
+          state.simTime += dt * factor;
+        }
+        updateContinuousAudio(dt);
+
+        // Animate Train Axle Scene
+        if (state.mode === 'train') {
+          const t = state.simTime;
+          // Scroll concrete sleepers backward along the curved patri!
+          sleepersGroup.children.forEach((s) => {
+            const z = s.userData.baseIndex * 1.15 + ((t * 4.2) % 1.15);
+            s.position.z = z;
+            s.position.x = curveOffsetX(z);
+            s.rotation.y = curveTangentAngle(z);
+          });
+
+          // Scroll ballast stone texture + spin wheels
+          ballastTex.offset.y = -(t * 0.45) % 1.0;
+          const spin = t * 4.2;
+          coneWheelGroupL.rotation.x = spin;
+          coneWheelGroupR.rotation.x = spin;
+          flatWheelGroupL.rotation.x = spin;
+          flatWheelGroupR.rotation.x = spin;
+          extraSpinWheels.forEach(w => { w.rotation.x = spin; });
+
+          // Keep reference train body aligned over the rails (slight shudder on Break It)
+          if (state.showTrain) {
+            trainBodyGroup.position.x = wheelDrag.customPlaced ? 0 : axleAssembly.position.x;
+            trainBodyGroup.position.y = wheelDrag.customPlaced ? 0 : (state.broken ? Math.abs(Math.sin(t * 16.0)) * 0.025 : 0);
+            trainBodyGroup.rotation.z = wheelDrag.customPlaced ? 0 : (state.broken ? Math.sin(t * 9.0) * 0.015 : 0);
+          }
+
+          if (wheelDrag.customPlaced) {
+            // User picked up the wheelset — keep it wherever they placed it (no sparks in air!)
+            axleAssembly.rotation.z += (0 - axleAssembly.rotation.z) * 0.12;
+            axleAssembly.rotation.y += (0 - axleAssembly.rotation.y) * 0.12;
+            sparks.visible = false;
+          } else if (!state.broken) {
+            // Real-world physics: steady centered glide on track (no fake left-right wobble!)
+            const targetShift = -0.02;
+            axleAssembly.position.x += (targetShift - axleAssembly.position.x) * 0.08;
+            axleAssembly.position.y = 0.99;
+            axleAssembly.position.z += (0 - axleAssembly.position.z) * 0.1;
+            axleAssembly.rotation.z += (0 - axleAssembly.rotation.z) * 0.1;
+            axleAssembly.rotation.y += (0.012 - axleAssembly.rotation.y) * 0.1;
+            sparks.visible = false;
+          } else {
+            // Flat wheel physics: drifts against outer rail flange, scrapes with sparks & subtle shudder
+            const microVib = Math.sin(t * 24.0) * 0.018;
+            const targetX = -0.14 + microVib;
+            axleAssembly.position.x += (targetX - axleAssembly.position.x) * 0.12;
+            axleAssembly.position.y = 0.99 + Math.abs(Math.sin(t * 18.0)) * 0.025;
+            axleAssembly.position.z += (0 - axleAssembly.position.z) * 0.1;
+            axleAssembly.rotation.z += (-0.045 + Math.sin(t * 11.0) * 0.02 - axleAssembly.rotation.z) * 0.12;
+            axleAssembly.rotation.y += (0.035 - axleAssembly.rotation.y) * 0.12;
+            sparks.visible = true;
+
+            if (!state.paused && !wheelDrag.customPlaced) {
+              emitSpark(-railHalfGauge + 0.08, 0.06, 0.2);
+              emitSpark(railHalfGauge - 0.08, 0.06, -0.15);
+            }
+          }
+
+          // Update sparks
+          const sp = sparkGeo.attributes.position.array;
+          for (let i = 0; i < sparkCount; i++) {
+            const v = sparkVel[i];
+            if (v.life > 0) {
+              v.life -= dt;
+              v.y -= 9.5 * dt;
+              sp[i * 3] += v.x * dt;
+              sp[i * 3 + 1] += v.y * dt;
+              sp[i * 3 + 2] += v.z * dt;
+              if (v.life <= 0) sp[i * 3 + 1] = -10;
+            }
+          }
+          sparkGeo.attributes.position.needsUpdate = true;
+        }
+
+        // Animate Container Ship Scene
+        if (state.mode === 'ship') {
+          const t = state.simTime;
+          const rough = state.param / 100;
+
+          // Ocean vertex wave displacement
+          const pos = oceanGeo.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i);
+            const z = pos.getZ(i);
+            const y = Math.sin(x * 0.35 + t * 2.1) * (0.28 * rough)
+                    + Math.cos(z * 0.25 + t * 1.4) * (0.16 * rough);
+            pos.setY(i, y);
+          }
+          pos.needsUpdate = true;
+          oceanGeo.computeVertexNormals();
+
+          // Ship roll physics: Normal snaps gently back, Broken over-rolls dangerously
+          const rollAmp = state.broken ? (0.31 + rough * 0.24) : (0.09 + rough * 0.09);
+          const rollSpeed = state.broken ? 1.55 : 1.85;
+          shipPivot.rotation.z = Math.sin(t * rollSpeed) * rollAmp;
+          shipPivot.rotation.x = Math.cos(t * 1.15) * (0.03 * rough);
+          shipPivot.position.y = 0.08 + Math.sin(t * 2.1) * (0.18 * rough);
+
+          // Move Center of Gravity orb up when Broken
+          const targetCogY = state.broken ? 3.25 : 1.15;
+          cogOrb.position.y += (targetCogY - cogOrb.position.y) * 0.1;
+          cogHalo.rotation.x = t * 2.2;
+          cogHalo.rotation.y = t * 1.7;
+
+          // Slight container slip on top rows when Broken (no lashing rods)
+          containers.forEach(c => {
+            if (state.broken && c.row >= 2) {
+              const slip = Math.sin(t * rollSpeed - 0.3) * 0.18 * (c.row - 1);
+              c.mesh.position.x = c.baseX + slip;
+              c.mesh.rotation.z = Math.sin(t * rollSpeed) * 0.08;
+            } else {
+              c.mesh.position.x += (c.baseX - c.mesh.position.x) * 0.15;
+              c.mesh.rotation.z *= 0.85;
+            }
+          });
+        }
+
+        // Animate Airbag 30ms Scene (3.4s repeating crash cutaway)
+        if (state.mode === 'airbag') {
+          const cycle = state.simTime % 3.4;
+          let bagScale = 0.01;
+          let bagSquish = 1.0;
+          let dummyLean = 0.0;
+          let neckWhip = 0.0;
+          let flapAngle = 0.0;
+          let sensorGlow = 0.5;
+          let msLabel = '0 ms';
+          let phaseTxt = 'CRUISING';
+
+          if (cycle < 0.42) {
+            // Pre-crash cruise
+            pulseOrb.visible = false;
+            msLabel = '0 ms';
+            phaseTxt = 'PRE-IMPACT';
+          } else if (cycle < 0.62) {
+            // 0 -> 10 ms: Crash sensor fires, pulse races down wire!
+            const p = (cycle - 0.42) / 0.20;
+            sensorGlow = 3.2;
+            pulseOrb.visible = true;
+            wireCurve.getPoint(Math.min(1, p), pulseOrb.position);
+            igniterMat.color.setHex(0xf97316);
+            msLabel = Math.round(p * 10) + ' ms';
+            phaseTxt = 'SENSOR FIRED';
+          } else if (cycle < 0.96) {
+            // 10 -> 30 ms: Burst flaps fly open, nitrogen blast fills cushion!
+            const p = (cycle - 0.62) / 0.34;
+            pulseOrb.visible = false;
+            sensorGlow = 2.0;
+            flapAngle = Math.min(1.38, p * 2.4);
+            bagScale = Math.min(1.0, Math.pow(p, 0.42));
+            igniterMat.color.setHex(0xffffff);
+            if (!state.paused) emitGas(false);
+            msLabel = Math.round(10 + p * 20) + ' ms';
+            phaseTxt = 'INFLATING · 300 KM/H';
+          } else if (cycle < 2.10) {
+            // 30 -> 65 ms: Dummy hits cushion (Soft Vent vs Hard Bounce!)
+            const p = (cycle - 0.96) / 1.14;
+            pulseOrb.visible = false;
+            flapAngle = 1.38;
+            igniterMat.color.setHex(0xf97316);
+            sensorGlow = 1.0;
+            msLabel = Math.round(30 + p * 35) + ' ms';
+            if (!state.broken) {
+              // Right-hand rule: +rotation.z leans +Y FORWARD toward -X (steering wheel & airbag!)
+              bagScale = 1.0 - p * 0.40;
+              bagSquish = 1.0 - Math.sin(Math.min(1, p * 1.35) * Math.PI) * 0.36;
+              dummyLean = 0.66 * Math.sin(Math.min(1, p * 1.15) * Math.PI * 0.5);
+              neckWhip = 0.18 * Math.sin(p * Math.PI);
+              if (!state.paused && p > 0.08 && p < 0.88) emitGas(true);
+              phaseTxt = 'CUSHION CONTACT · VENTING';
+            } else {
+              // Break It: slams FORWARD (+0.54) directly into hard sealed bag, then BOUNCES violently BACK (-0.38)!
+              bagScale = 1.08;
+              bagSquish = 1.0;
+              if (p < 0.26) {
+                dummyLean = 0.54 * (p / 0.26);
+                neckWhip = 0.24 * (p / 0.26);
+                phaseTxt = 'HARD IMPACT!';
+              } else {
+                const bp = (p - 0.26) / 0.74;
+                dummyLean = 0.54 - 0.92 * Math.sin(bp * Math.PI * 0.86);
+                neckWhip = -0.44 * Math.sin(bp * Math.PI);
+                phaseTxt = 'WHIPLASH BOUNCE!';
+              }
+            }
+          } else {
+            // Smooth reset
+            const p = (cycle - 2.10) / 1.30;
+            pulseOrb.visible = false;
+            const prevScale = state.broken ? 1.08 : 0.60;
+            bagScale = Math.max(0.01, prevScale * (1 - p));
+            flapAngle = 1.38 * (1 - p);
+            dummyLean = (state.broken ? -0.20 : 0.66) * (1 - p);
+            neckWhip = 0;
+            msLabel = 'RESET';
+            phaseTxt = 'REPLAYING';
+          }
+
+          sensorMat.emissiveIntensity = sensorGlow;
+          topFlapPivot.rotation.z = flapAngle;
+          botFlapPivot.rotation.z = -flapAngle;
+          bagGroup.scale.set(bagScale * bagSquish, bagScale, bagScale);
+          bagGroup.position.x = 0.22 + bagScale * 0.54;
+          bagGroup.position.y = bagScale * 0.14;
+          dummyPivot.rotation.z = dummyLean;
+          neckPivot.rotation.z = neckWhip;
+
+          el('ab-ms-val').textContent = msLabel;
+          el('ab-phase-txt').textContent = phaseTxt;
+
+          // Update gas particles
+          const gp = gasGeo.attributes.position.array;
+          for (let i = 0; i < gasCount; i++) {
+            const v = gasVel[i];
+            if (v.life > 0) {
+              v.life -= dt;
+              gp[i * 3] += v.x * dt;
+              gp[i * 3 + 1] += v.y * dt;
+              gp[i * 3 + 2] += v.z * dt;
+              if (v.life <= 0) gp[i * 3 + 1] = -20;
+            }
+          }
+          gasGeo.attributes.position.needsUpdate = true;
+        }
+
+        updateCamera();
+        renderer.render(scene, camera);
+      }
+
+      if (rafId) cancelAnimationFrame(rafId);
+      animate(performance.now());
+    })();
+  </script>
+</body>
+</html>
