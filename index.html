@@ -107,7 +107,7 @@
 
   <!-- Top Header -->
   <header class="w-full px-3 sm:px-5 py-2.5 bg-[#0a101b] border-b border-white/10 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
-    <div class="flex items-center gap-2 min-w-0">
+    <button id="btn-home-logo" type="button" class="flex items-center gap-2 min-w-0 text-left hover:opacity-90 transition cursor-pointer" title="Back to all 3D models">
       <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shrink-0 shadow-lg">
         <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 2L2 7l10 5 10-5-10-5z"/>
@@ -121,7 +121,7 @@
         </div>
         <div class="text-[10px] sm:text-xs text-slate-400 truncate leading-tight">Break it in 1 tap. Learn why it works.</div>
       </div>
-    </div>
+    </button>
 
     <div class="flex-1 min-w-[140px] max-w-xl mx-1 sm:mx-4 relative z-40">
       <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white/[0.06] border border-white/15 focus-within:border-amber-400/70 focus-within:bg-white/[0.09] transition shadow-inner">
@@ -140,8 +140,29 @@
     </div>
   </header>
 
+  <!-- Gallery Home Screen (Sketchfab-style Grid when no ?demo= link) -->
+  <section id="gallery-home" class="hidden w-full max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-7 flex-1">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Interactive <span class="text-amber-400">3D Models</span></h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">Click any model to open live 3D view, X-Ray cutaway &amp; Break It test.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5" id="gallery-filters">
+        <button type="button" data-cat="all" class="gal-cat px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950 transition">All (16)</button>
+        <button type="button" data-cat="mechanical" class="gal-cat px-3 py-1.5 rounded-full text-xs font-bold glass text-slate-300 hover:text-white hover:bg-white/10 transition">Mechanical</button>
+        <button type="button" data-cat="physics" class="gal-cat px-3 py-1.5 rounded-full text-xs font-bold glass text-slate-300 hover:text-white hover:bg-white/10 transition">Physics &amp; Space</button>
+        <button type="button" data-cat="tech" class="gal-cat px-3 py-1.5 rounded-full text-xs font-bold glass text-slate-300 hover:text-white hover:bg-white/10 transition">Everyday Tech</button>
+        <button type="button" data-cat="bio" class="gal-cat px-3 py-1.5 rounded-full text-xs font-bold glass text-slate-300 hover:text-white hover:bg-white/10 transition">Bio &amp; Body</button>
+      </div>
+    </div>
+    <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </section>
+
   <!-- Experiment Tabs + Live Search Bar -->
-  <nav class="relative w-full px-3 sm:px-5 py-2 bg-[#080d16] border-b border-white/5 flex flex-wrap items-center justify-between gap-2 z-30">
+  <nav id="viewer-nav" class="relative w-full px-3 sm:px-5 py-2 bg-[#080d16] border-b border-white/5 flex items-center gap-2 z-30">
+    <button id="btn-back-gallery" type="button" class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap glass border border-amber-400/40 text-amber-300 hover:bg-amber-400/15 transition shrink-0">
+      ← All Models
+    </button>
     <div class="flex items-center gap-2 overflow-x-auto">
       <button id="tab-train" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap bg-amber-400 text-slate-950 shadow">
         Train Wheel 3D
@@ -348,7 +369,7 @@
   </section>
 
   <!-- Main Interactive Control Panel -->
-  <main class="w-full max-w-5xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+  <main id="viewer-main" class="w-full max-w-5xl mx-auto px-3 sm:px-5 py-4 space-y-4">
 
     <!-- Feedback: Like, Rate & Share Card -->
     <div class="glass rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -5418,7 +5439,7 @@
 
         const abOp = 1.0 - xrayRatio * 0.82;
         abHubMat.opacity = abOp;
-        airfoilFlapMat.opacity = abOp;
+        wingFlapMat.opacity = abOp;
         dashMat.opacity = 1.0 - xrayRatio * 0.72;
         wallMat.opacity = 0.92 - xrayRatio * 0.72;
         bagMat.opacity = 0.94 - xrayRatio * 0.44;
@@ -5637,6 +5658,7 @@
       const urlParams = new URLSearchParams(window.location.search);
       const hashMode = (window.location.hash || '').replace('#', '').toLowerCase();
       const reqMode = (urlParams.get('demo') || hashMode || '').toLowerCase();
+      const hasDirectDemo = Boolean(reqMode);
       if (reqMode === 'airbag') { state.mode = 'airbag'; }
       else if (reqMode === 'human' || reqMode === 'body' || reqMode === 'studio' || reqMode === 'glb' || reqMode === 'anatomy') { state.mode = 'human'; }
       else if (reqMode === 'cradle' || reqMode === 'newton' || reqMode === 'balls') { state.mode = 'cradle'; }
@@ -6463,6 +6485,248 @@
         renderer.render(scene, camera);
         drawRecFrame();
       }
+
+
+      // ============================================================
+      // SKETCHFAB-STYLE GALLERY HOME CONTROLLER
+      // ============================================================
+      const GALLERY_META = {
+        train:     { cat: 'mechanical', icon: '🚆', bg: 'from-slate-800 via-slate-900 to-amber-950/60', tag: 'Mechanical' },
+        airbag:    { cat: 'tech',       icon: '💥', bg: 'from-slate-800 via-slate-900 to-cyan-950/60',  tag: 'Car Safety' },
+        human:     { cat: 'bio',        icon: '🫀', bg: 'from-slate-800 via-rose-950/50 to-slate-900',  tag: 'Anatomy' },
+        cradle:    { cat: 'physics',    icon: '⚫', bg: 'from-slate-700 via-slate-900 to-slate-950',    tag: 'Physics' },
+        engine:    { cat: 'mechanical', icon: '⚙️', bg: 'from-zinc-800 via-slate-900 to-orange-950/60', tag: 'Engine' },
+        solar:     { cat: 'physics',    icon: '🪐', bg: 'from-indigo-950 via-slate-950 to-amber-950/40',tag: 'Space' },
+        pendulum:  { cat: 'physics',    icon: '🌀', bg: 'from-slate-800 via-slate-900 to-violet-950/60',tag: 'Chaos' },
+        dna:       { cat: 'bio',        icon: '🧬', bg: 'from-slate-800 via-teal-950/50 to-slate-900',  tag: 'Biology' },
+        hydraulic: { cat: 'mechanical', icon: '🏗️', bg: 'from-slate-800 via-slate-900 to-yellow-950/50',tag: 'Hydraulics' },
+        sub:       { cat: 'tech',       icon: '🤿', bg: 'from-slate-900 via-sky-950/70 to-slate-950',   tag: 'Marine' },
+        bridge:    { cat: 'mechanical', icon: '🌉', bg: 'from-slate-800 via-sky-950/40 to-slate-900',   tag: 'Civil Eng.' },
+        glass:     { cat: 'tech',       icon: '🛡️', bg: 'from-slate-800 via-cyan-950/45 to-slate-900',  tag: 'Materials' },
+        motor:     { cat: 'physics',    icon: '🧲', bg: 'from-slate-800 via-emerald-950/45 to-slate-900',tag: 'Electromag' },
+        turbine:   { cat: 'tech',       icon: '🌬️', bg: 'from-slate-800 via-sky-950/50 to-slate-900',   tag: 'Energy' },
+        wing:      { cat: 'tech',       icon: '✈️', bg: 'from-slate-700 via-sky-950/55 to-slate-900',   tag: 'Aero' },
+        diff:      { cat: 'mechanical', icon: '🔩', bg: 'from-zinc-800 via-slate-900 to-zinc-950',      tag: 'Automotive' }
+      };
+
+      let galleryOpen = !hasDirectDemo;
+      let galleryCat = 'all';
+      const thumbCache = {};
+      let thumbsCapturing = false;
+
+      function setViewMode(showGallery) {
+        galleryOpen = showGallery;
+        const gEl = el('gallery-home');
+        const vNav = el('viewer-nav');
+        const vCan = el('canvas-wrap');
+        const vMain = el('viewer-main');
+        if (gEl) gEl.classList.toggle('hidden', !showGallery);
+        if (vNav) vNav.classList.toggle('hidden', showGallery);
+        if (vCan) vCan.classList.toggle('hidden', showGallery);
+        if (vMain) vMain.classList.toggle('hidden', showGallery);
+        if (!showGallery) {
+          setTimeout(() => { resizeRenderer(); syncUI(); }, 20);
+        } else {
+          renderGalleryCards();
+          loadAllGalleryStats();
+          if (!thumbsCapturing) captureAllThumbnails();
+        }
+      }
+
+      function openDemoFromGallery(demoId) {
+        state.mode = demoId;
+        state.broken = false;
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('demo', demoId);
+          window.history.replaceState(null, '', url.pathname + url.search);
+        } catch (e) {}
+        setViewMode(false);
+        applyCameraPreset('iso');
+        syncFeedbackUI();
+      }
+
+      function returnToGallery() {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('demo');
+          window.history.replaceState(null, '', url.pathname);
+        } catch (e) {}
+        setViewMode(true);
+      }
+
+      function renderGalleryCards() {
+        const grid = el('gallery-grid');
+        if (!grid) return;
+        const q = (el('search-input') && el('search-input').value || '').trim().toLowerCase();
+        const items = SEARCH_DEMOS.filter(d => {
+          const meta = GALLERY_META[d.id] || { cat: 'mechanical' };
+          if (galleryCat !== 'all' && meta.cat !== galleryCat) return false;
+          if (!q) return true;
+          return (d.title + ' ' + d.subtitle + ' ' + d.keywords).toLowerCase().includes(q);
+        });
+        if (!items.length) {
+          grid.innerHTML = '<div class="col-span-full text-center py-12 text-slate-400 text-sm">No matching 3D model found.</div>';
+          return;
+        }
+        grid.innerHTML = items.map(d => {
+          const meta = GALLERY_META[d.id] || { icon: '📦', bg: 'from-slate-800 to-slate-900', tag: '3D Model' };
+          const st = globalStatsCache[d.id];
+          const likes = st ? st.likes : 0;
+          const avg = st && st.ratingCount > 0 ? (st.ratingSum / st.ratingCount).toFixed(1) : '—';
+          return `
+            <button type="button" data-open-demo="${d.id}" class="group text-left rounded-2xl overflow-hidden bg-[#0e1524] border border-white/10 hover:border-amber-400/60 hover:-translate-y-0.5 transition shadow-lg flex flex-col">
+              <div class="relative h-44 w-full bg-gradient-to-br ${meta.bg} flex items-center justify-center overflow-hidden">
+                ${thumbCache[d.id]
+                  ? `<img src="${thumbCache[d.id]}" alt="${d.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />`
+                  : `<div class="flex flex-col items-center gap-1.5 text-slate-400"><span class="text-4xl opacity-80">${d.id === 'human' ? '🫀' : '⚙️'}</span><span class="text-[10px] font-semibold">${d.id === 'human' ? 'Tap to Load Full 3D' : 'Rendering 3D preview...'}</span></div>`}
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-black/55 border border-white/15 text-slate-100">${meta.tag}</span>
+                <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-400/95 text-slate-950 opacity-0 group-hover:opacity-100 transition">Open 3D →</span>
+              </div>
+              <div class="p-3.5 flex-1 flex flex-col justify-between gap-2 w-full">
+                <div>
+                  <div class="text-sm font-extrabold text-white group-hover:text-amber-300 transition truncate">${d.title}</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5 line-clamp-2">${d.subtitle}</div>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-white/5 text-[11px] text-slate-400 font-semibold">
+                  <span>Interactive · X-Ray</span>
+                  <span class="flex items-center gap-2.5">
+                    <span>❤️ ${likes}</span>
+                    <span class="text-amber-400">★ ${avg}</span>
+                  </span>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+        grid.querySelectorAll('[data-open-demo]').forEach(btn => {
+          btn.addEventListener('click', () => openDemoFromGallery(btn.dataset.openDemo));
+        });
+      }
+
+
+      function captureAllThumbnails() {
+        const ids = SEARCH_DEMOS.map(d => d.id).filter(id => id !== 'human' && !thumbCache[id]);
+        if (!ids.length) return;
+        thumbsCapturing = true;
+        const prevMode = state.mode;
+        const prevW = canvas.width, prevH = canvas.height;
+        const prevAspect = camera.aspect;
+        const tw = 480, th = 270;
+        const comp = document.createElement('canvas');
+        comp.width = tw; comp.height = th;
+        const ctx = comp.getContext('2d');
+        renderer.setSize(tw, th, false);
+        camera.aspect = tw / th;
+        camera.updateProjectionMatrix();
+
+        // Hide UI side-effects during quick offscreen snapshot pass
+        let idx = 0;
+        function stepSnap() {
+          if (idx >= ids.length) {
+            state.mode = prevMode;
+            syncUI();
+            if (prevW > 0 && prevH > 0) {
+              renderer.setSize(prevW / (window.devicePixelRatio || 1), prevH / (window.devicePixelRatio || 1), false);
+              camera.aspect = prevAspect;
+              camera.updateProjectionMatrix();
+            } else {
+              resizeRenderer();
+            }
+            thumbsCapturing = false;
+            return;
+          }
+          const id = ids[idx++];
+          try {
+            state.mode = id;
+            state.broken = false;
+            syncUI();
+            applyCameraPreset('iso');
+            // Immediate camera snap using real orbit state (bypass lerp)
+            orbit.theta = orbit.desiredTheta;
+            orbit.phi = orbit.desiredPhi;
+            orbit.radius = orbit.desiredRadius;
+            updateCamera();
+            renderer.render(scene, camera);
+
+            // Paint opaque studio radial gradient behind transparent WebGL frame
+            const grad = ctx.createRadialGradient(tw * 0.5, th * 0.42, th * 0.06, tw * 0.5, th * 0.5, tw * 0.65);
+            grad.addColorStop(0, '#162338');
+            grad.addColorStop(0.55, '#090e17');
+            grad.addColorStop(1, '#06090f');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, tw, th);
+            ctx.drawImage(canvas, 0, 0, tw, th);
+            thumbCache[id] = comp.toDataURL('image/jpeg', 0.80);
+
+            if (galleryOpen) {
+              const cardBtn = document.querySelector(`[data-open-demo="${id}"]`);
+              if (cardBtn) {
+                const slot = cardBtn.firstElementChild;
+                if (slot) {
+                  const meta = GALLERY_META[id] || { tag: '3D Model' };
+                  slot.innerHTML = `<img src="${thumbCache[id]}" alt="${id}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                    <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-black/55 border border-white/15 text-slate-100">${meta.tag}</span>
+                    <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-400/95 text-slate-950 opacity-0 group-hover:opacity-100 transition">Open 3D →</span>`;
+                }
+              }
+            }
+          } catch (e) { console.warn('thumb err', id, e); }
+        }
+        while (idx < ids.length) stepSnap();
+        stepSnap();
+      }
+
+      async function loadAllGalleryStats() {
+        try {
+          const res = await fetch(`${FIREBASE_DB_URL}/stats.json`);
+          if (!res.ok) return;
+          const all = await res.json();
+          if (all && typeof all === 'object') {
+            Object.keys(all).forEach(k => {
+              const d = all[k] || {};
+              globalStatsCache[k] = {
+                likes: Math.max(0, Number(d.likes || 0)),
+                ratingSum: Math.max(0, Number(d.ratingSum || 0)),
+                ratingCount: Math.max(0, Number(d.ratingCount || 0)),
+                loaded: true
+              };
+            });
+            if (galleryOpen) renderGalleryCards();
+          }
+        } catch (e) {}
+      }
+
+      document.querySelectorAll('.gal-cat').forEach(btn => {
+        btn.addEventListener('click', () => {
+          galleryCat = btn.dataset.cat;
+          document.querySelectorAll('.gal-cat').forEach(b => {
+            b.className = b === btn
+              ? 'gal-cat px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950 transition'
+              : 'gal-cat px-3 py-1.5 rounded-full text-xs font-bold glass text-slate-300 hover:text-white hover:bg-white/10 transition';
+          });
+          renderGalleryCards();
+        });
+      });
+
+      if (el('btn-back-gallery')) el('btn-back-gallery').addEventListener('click', returnToGallery);
+      if (el('btn-home-logo')) el('btn-home-logo').addEventListener('click', returnToGallery);
+      if (el('search-input')) {
+        el('search-input').addEventListener('input', () => {
+          if (galleryOpen) renderGalleryCards();
+        });
+      }
+
+      // Hook search dropdown clicks so selecting a search result also opens viewer from gallery
+      const origSearchBox = el('search-results');
+      if (origSearchBox) {
+        origSearchBox.addEventListener('click', () => {
+          if (galleryOpen) setTimeout(() => setViewMode(false), 10);
+        });
+      }
+
+      // Apply initial view: Gallery Home if no ?demo=, direct 3D viewer if ?demo=...
+      setViewMode(galleryOpen);
 
       if (rafId) cancelAnimationFrame(rafId);
       animate(performance.now());
