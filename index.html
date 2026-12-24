@@ -119,14 +119,14 @@
         <div class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate leading-tight">
           MechFrame <span class="text-amber-400">3D Lab</span>
         </div>
-        <div class="text-[10px] sm:text-xs text-slate-400 truncate leading-tight">Break it in 1 tap. Learn why it works.</div>
+        <div class="text-[10px] sm:text-xs text-slate-400 truncate leading-tight">Break it in 1 tap. Learn why it works. · v2.9</div>
       </div>
     </button>
 
     <div class="flex-1 min-w-[140px] max-w-xl mx-1 sm:mx-4 relative z-40">
       <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white/[0.06] border border-white/15 focus-within:border-amber-400/70 focus-within:bg-white/[0.09] transition shadow-inner">
         <span class="text-sm text-amber-400/90 shrink-0">🔍</span>
-        <input id="search-input" type="search" placeholder="Search 27 real 3D models (reactor, rocket, jet, watch, lens...)" autocomplete="off"
+        <input id="search-input" type="search" placeholder="Search 28 real 3D models (wifi, router, reactor, rocket, jet...)" autocomplete="off"
                class="w-full bg-transparent text-xs sm:text-[13px] text-white placeholder-slate-400 outline-none" />
       </div>
       <div id="search-results" class="hidden absolute right-0 left-0 top-full mt-1.5 rounded-xl glass border border-white/15 shadow-2xl overflow-hidden z-50 max-h-72 overflow-y-auto"></div>
@@ -145,10 +145,10 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
       <div>
         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Interactive <span class="text-amber-400">3D Models</span></h1>
-        <p class="text-xs sm:text-sm text-slate-400 mt-1">Click any model to open live 3D view, X-Ray cutaway &amp; Break It test.</p>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1 flex flex-wrap items-center gap-2"><span>Click any model to open live 3D view, X-Ray cutaway &amp; Break It test.</span><span id="gal-total-views" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 border border-cyan-400/30 text-cyan-300">👁 0 views</span><span id="gal-owner-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 border border-amber-400/40 text-amber-300">🔒 Owner Mode · Your views paused</span></p>
       </div>
       <div class="flex flex-wrap items-center gap-1.5" id="gallery-filters">
-        <button type="button" data-cat="all" class="gal-cat px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950 transition">All (27)</button>
+        <button type="button" data-cat="all" class="gal-cat px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950 transition">All (28)</button>
         <button type="button" data-cat="mechanical" class="gal-cat px-3 py-1.5 rounded-full text-xs font-bold glass text-slate-300 hover:text-white hover:bg-white/10 transition">Mechanical</button>
         <button type="button" data-cat="physics" class="gal-cat px-3 py-1.5 rounded-full text-xs font-bold glass text-slate-300 hover:text-white hover:bg-white/10 transition">Physics &amp; Space</button>
         <button type="button" data-cat="tech" class="gal-cat px-3 py-1.5 rounded-full text-xs font-bold glass text-slate-300 hover:text-white hover:bg-white/10 transition">Everyday Tech</button>
@@ -770,6 +770,11 @@
           question: 'How do noise-cancelling headphones silence outside noise?',
           options: ['Playing an upside-down anti-noise wave', 'Raising bass volume'],
           answer: 0
+        },
+        wifi: {
+          question: 'Why does Wi-Fi drop sharply behind a thick concrete wall?',
+          options: ['Dense concrete & steel rebar absorb and reflect radio waves', 'The router turns off automatically'],
+          answer: 0
         }
       };
 
@@ -1049,6 +1054,11 @@
           if (preset === 'iso')   { orbit.desiredTheta = 0.46; orbit.desiredPhi = 1.28; orbit.desiredRadius = 8.8; }
           if (preset === 'top')   { orbit.desiredTheta = 0.02; orbit.desiredPhi = 0.22; orbit.desiredRadius = 9.6; }
           if (preset === 'close') { orbit.desiredTheta = 0.14; orbit.desiredPhi = 1.38; orbit.desiredRadius = 5.4; }
+        } else if (state.mode === 'wifi') {
+          orbit.target.set(0, 1.85, 0);
+          if (preset === 'iso')   { orbit.desiredTheta = 0.22; orbit.desiredPhi = 1.34; orbit.desiredRadius = 9.4; }
+          if (preset === 'top')   { orbit.desiredTheta = 0.02; orbit.desiredPhi = 0.22; orbit.desiredRadius = 10.6; }
+          if (preset === 'close') { orbit.desiredTheta = 0.16; orbit.desiredPhi = 1.36; orbit.desiredRadius = 5.6; }
         } else {
           orbit.target.set(0, 2.35, 0);
           if (preset === 'iso')   { orbit.desiredTheta = 0.42; orbit.desiredPhi = 1.32; orbit.desiredRadius = 8.8; }
@@ -6446,6 +6456,251 @@
       addCompLabel(ancGroup, 'anc', 'Anti-Noise Driver', -1.85, 3.05, 0);
       addCompLabel(ancGroup, 'anc', 'Memory Foam Cushion', 1.15, 2.35, 0.65);
 
+      // ============================================================
+      // 28. WI-FI ROUTER VS CONCRETE WALL 3D (Cutaway Room Diorama)
+      // ============================================================
+      const wifiGroup = new THREE.Group(); wifiGroup.visible = false; scene.add(wifiGroup);
+
+      // Procedural wood floor & concrete textures
+      const wfWoodCvs = document.createElement('canvas'); wfWoodCvs.width = 512; wfWoodCvs.height = 512;
+      const wfWC = wfWoodCvs.getContext('2d');
+      wfWC.fillStyle = '#9c6e44'; wfWC.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 16; i++) {
+        const shade = (i % 2 === 0 ? 10 : -8);
+        wfWC.fillStyle = `rgb(${156 + shade}, ${110 + shade}, ${68 + shade})`;
+        wfWC.fillRect(0, i * 32, 512, 31);
+        wfWC.fillStyle = 'rgba(55,30,12,0.18)';
+        wfWC.fillRect(0, i * 32 + 31, 512, 1);
+      }
+      const wfWoodTex = new THREE.CanvasTexture(wfWoodCvs);
+      wfWoodTex.wrapS = wfWoodTex.wrapT = THREE.RepeatWrapping; wfWoodTex.repeat.set(3, 1);
+
+      const wfConcCvs = document.createElement('canvas'); wfConcCvs.width = 256; wfConcCvs.height = 256;
+      const wfCC = wfConcCvs.getContext('2d');
+      wfCC.fillStyle = '#949aa3'; wfCC.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 1800; i++) {
+        const g = 110 + Math.floor(Math.random() * 65);
+        wfCC.fillStyle = `rgba(${g},${g + 2},${g + 6},0.35)`;
+        wfCC.fillRect(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 3, 2 + Math.random() * 3);
+      }
+      const wfConcTex = new THREE.CanvasTexture(wfConcCvs);
+
+      // Cutaway room shell (floor, ceiling, back wall, side trim)
+      const wfFloor = new THREE.Mesh(
+        new THREE.BoxGeometry(9.2, 0.36, 4.4),
+        new THREE.MeshStandardMaterial({ map: wfWoodTex, roughness: 0.56, metalness: 0.05 })
+      );
+      wfFloor.position.set(0, 0.18, 0);
+      wfFloor.receiveShadow = true;
+      wifiGroup.add(wfFloor);
+
+      const wfCeiling = new THREE.Mesh(
+        new THREE.BoxGeometry(9.2, 0.24, 4.4),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.82, metalness: 0.04 })
+      );
+      wfCeiling.position.set(0, 4.08, 0);
+      wifiGroup.add(wfCeiling);
+
+      const wfBackWall = new THREE.Mesh(
+        new THREE.BoxGeometry(9.2, 3.62, 0.18),
+        new THREE.MeshStandardMaterial({ color: 0xdbe3ee, roughness: 0.85, metalness: 0.02 })
+      );
+      wfBackWall.position.set(0, 2.17, -2.11);
+      wfBackWall.receiveShadow = true;
+      wifiGroup.add(wfBackWall);
+
+      const wfBaseboard = new THREE.Mesh(
+        new THREE.BoxGeometry(9.2, 0.18, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0x6b4a2b, roughness: 0.6 })
+      );
+      wfBaseboard.position.set(0, 0.45, -1.99);
+      wifiGroup.add(wfBaseboard);
+
+      // Dividing wall (scales X thickness + swaps material Normal drywall vs Break It concrete + rebar)
+      const wfWallMat = new THREE.MeshStandardMaterial({
+        map: wfConcTex, color: 0xb6bec8, roughness: 0.88, metalness: 0.06,
+        transparent: true, opacity: 0.72, depthWrite: false
+      });
+      const wfWall = new THREE.Mesh(new THREE.BoxGeometry(0.56, 3.6, 4.18), wfWallMat);
+      wfWall.position.set(0.05, 2.16, 0.02);
+      wfWall.castShadow = true;
+      wifiGroup.add(wfWall);
+
+      // Cutaway dark edge frame around the concrete cross-section
+      const wfWallFrameMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.7, metalness: 0.15 });
+      const wfWallFrontSlab = new THREE.Mesh(new THREE.BoxGeometry(0.58, 3.6, 0.07), wfWallFrameMat);
+      wfWallFrontSlab.position.set(0.05, 2.16, 2.11);
+      wfWallFrontSlab.visible = false;
+      wifiGroup.add(wfWallFrontSlab);
+
+      // Steel rebar grid inside concrete wall (visible in Break It / X-Ray)
+      const wfRebarGroup = new THREE.Group();
+      const wfRebarMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.45, metalness: 0.82 });
+      for (let i = -3; i <= 3; i++) {
+        const vBar = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 3.45, 8), wfRebarMat);
+        vBar.position.set(0.05, 2.16, i * 0.56);
+        wfRebarGroup.add(vBar);
+      }
+      for (let j = 0; j < 6; j++) {
+        const hBar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 3.9, 8), wfRebarMat);
+        hBar.rotation.x = Math.PI / 2;
+        hBar.position.set(0.05, 0.75 + j * 0.56, 0);
+        wfRebarGroup.add(hBar);
+      }
+      wifiGroup.add(wfRebarGroup);
+
+      // Helper: Walnut wooden table
+      function makeWfTable(tx) {
+        const g = new THREE.Group();
+        const tMat = new THREE.MeshStandardMaterial({ color: 0x6b4628, roughness: 0.58, metalness: 0.05 });
+        const top = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.12, 1.12), tMat);
+        top.position.set(0, 0.94, 0);
+        top.castShadow = true; top.receiveShadow = true;
+        g.add(top);
+        const legGeo = new THREE.BoxGeometry(0.11, 0.62, 0.11);
+        [[-0.72, -0.44], [0.72, -0.44], [-0.72, 0.44], [0.72, 0.44]].forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(legGeo, tMat);
+          leg.position.set(lx, 0.62, lz);
+          leg.castShadow = true;
+          g.add(leg);
+        });
+        g.position.set(tx, 0, 0);
+        return g;
+      }
+      wifiGroup.add(makeWfTable(-3.15));
+      wifiGroup.add(makeWfTable(3.05));
+
+      // Matte-black dual-antenna Wi-Fi Router (left table)
+      const wfRouter = new THREE.Group();
+      const rtBodyMat = new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.36, metalness: 0.35 });
+      const rtTopMat = new THREE.MeshStandardMaterial({ color: 0x222933, roughness: 0.28, metalness: 0.45 });
+      const rtBase = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.22, 0.72), rtBodyMat);
+      rtBase.position.y = 0.11; rtBase.castShadow = true;
+      wfRouter.add(rtBase);
+      const rtBevel = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.07, 0.62), rtTopMat);
+      rtBevel.position.y = 0.25;
+      wfRouter.add(rtBevel);
+
+      // Antennas + glowing cyan emitter tips
+      const wfAntMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.55 });
+      const wfGoldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.25, metalness: 0.9 });
+      const wfEmitterMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+      [-0.42, 0.42].forEach((ax, idx) => {
+        const sma = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.09, 12), wfGoldMat);
+        sma.position.set(ax, 0.24, -0.22);
+        wfRouter.add(sma);
+        const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.048, 0.96, 12), wfAntMat);
+        ant.position.set(ax + (idx === 0 ? -0.04 : 0.04), 0.72, -0.22);
+        ant.rotation.z = idx === 0 ? 0.08 : -0.08;
+        ant.castShadow = true;
+        wfRouter.add(ant);
+        const tipGlow = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.018, 8, 24), wfEmitterMat);
+        tipGlow.position.set(ax + (idx === 0 ? -0.08 : 0.08), 1.18, -0.22);
+        tipGlow.rotation.x = Math.PI / 2;
+        wfRouter.add(tipGlow);
+      });
+
+      // Glowing front LEDs
+      const wfLedMeshes = [];
+      [-0.36, -0.14, 0.08, 0.30].forEach((lx, idx) => {
+        const lm = new THREE.Mesh(
+          new THREE.SphereGeometry(0.034, 10, 10),
+          new THREE.MeshBasicMaterial({ color: idx === 0 ? 0x34d399 : 0x22d3ee })
+        );
+        lm.position.set(lx, 0.12, 0.365);
+        wfRouter.add(lm);
+        wfLedMeshes.push(lm);
+      });
+      wfRouter.position.set(-3.15, 1.0, 0);
+      wifiGroup.add(wfRouter);
+
+      // Smartphone on right table with live canvas signal screen
+      const wfPhoneScreenCvs = document.createElement('canvas');
+      wfPhoneScreenCvs.width = 256; wfPhoneScreenCvs.height = 512;
+      const wfPhCtx = wfPhoneScreenCvs.getContext('2d');
+      const wfPhoneTex = new THREE.CanvasTexture(wfPhoneScreenCvs);
+      let wfLastScreenKey = '';
+      function updateWfPhoneScreen(bars, dbm, isBroken) {
+        const key = `${bars}|${dbm}|${isBroken}`;
+        if (key === wfLastScreenKey) return;
+        wfLastScreenKey = key;
+        wfPhCtx.fillStyle = '#090e18';
+        wfPhCtx.fillRect(0, 0, 256, 512);
+        // Header status
+        wfPhCtx.fillStyle = '#94a3b8';
+        wfPhCtx.font = 'bold 20px sans-serif';
+        wfPhCtx.textAlign = 'center';
+        wfPhCtx.fillText('WI-FI SIGNAL', 128, 72);
+        // Draw 4 Wi-Fi arcs
+        const col = isBroken || bars <= 1 ? '#ef4444' : (bars === 2 ? '#f59e0b' : '#22d3ee');
+        for (let b = 0; b < 4; b++) {
+          wfPhCtx.beginPath();
+          wfPhCtx.arc(128, 250, 22 + b * 24, Math.PI * 1.22, Math.PI * 1.78);
+          wfPhCtx.lineWidth = 14;
+          wfPhCtx.lineCap = 'round';
+          wfPhCtx.strokeStyle = (b < bars) ? col : '#1e293b';
+          wfPhCtx.stroke();
+        }
+        wfPhCtx.fillStyle = col;
+        wfPhCtx.beginPath(); wfPhCtx.arc(128, 252, 10, 0, Math.PI * 2); wfPhCtx.fill();
+        wfPhCtx.font = 'bold 54px sans-serif';
+        wfPhCtx.fillText(`${dbm}`, 128, 345);
+        wfPhCtx.font = 'bold 22px sans-serif';
+        wfPhCtx.fillStyle = '#cbd5e1';
+        wfPhCtx.fillText('dBm', 128, 378);
+        wfPhCtx.font = 'bold 24px sans-serif';
+        wfPhCtx.fillStyle = col;
+        wfPhCtx.fillText(bars <= 1 ? 'WEAK / BLOCKED' : (bars === 2 ? 'MEDIUM SIGNAL' : 'STRONG SIGNAL'), 128, 430);
+        wfPhoneTex.needsUpdate = true;
+      }
+      updateWfPhoneScreen(4, -42, false);
+
+      const wfPhoneGroup = new THREE.Group();
+      const wfPhoneBody = new THREE.Mesh(
+        new THREE.BoxGeometry(0.11, 1.18, 0.58),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25, metalness: 0.78 })
+      );
+      wfPhoneBody.position.y = 0.62; wfPhoneBody.castShadow = true;
+      wfPhoneGroup.add(wfPhoneBody);
+      const wfPhoneFace = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.50, 1.06),
+        new THREE.MeshBasicMaterial({ map: wfPhoneTex })
+      );
+      wfPhoneFace.rotation.y = -Math.PI / 2;
+      wfPhoneFace.position.set(-0.06, 0.62, 0);
+      wfPhoneGroup.add(wfPhoneFace);
+      const wfPhoneStand = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.06, 0.42),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.7 })
+      );
+      wfPhoneStand.position.y = 0.03;
+      wfPhoneGroup.add(wfPhoneStand);
+      wfPhoneGroup.position.set(3.05, 1.0, 0);
+      wifiGroup.add(wfPhoneGroup);
+
+      // Animated 3D Concentric Cyan Radio Waves (left -> right) + Reflected Echo Waves (Break It)
+      const wfWaves = [];
+      for (let i = 0; i < 8; i++) {
+        const arcMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.85, depthWrite: false });
+        const arc = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.042, 10, 42, Math.PI * 0.78), arcMat);
+        arc.rotation.z = -Math.PI * 0.39;
+        arc.position.set(-2.65, 1.95, 0);
+        wifiGroup.add(arc);
+        wfWaves.push({ mesh: arc, mat: arcMat, phase: i / 8 });
+      }
+      const wfReflectWaves = [];
+      for (let i = 0; i < 4; i++) {
+        const rMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.0, depthWrite: false });
+        const rArc = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.034, 8, 34, Math.PI * 0.65), rMat);
+        rArc.rotation.z = Math.PI - Math.PI * 0.325;
+        rArc.position.set(-0.2, 1.95, 0);
+        wifiGroup.add(rArc);
+        wfReflectWaves.push({ mesh: rArc, mat: rMat, phase: i / 4 });
+      }
+
+      addCompLabel(wifiGroup, 'wifi', 'Wi-Fi Router (2.4 / 5 GHz)', -3.15, 2.75, 0);
+      addCompLabel(wifiGroup, 'wifi', 'Reinforced Concrete Wall', 0.05, 3.35, 0.35);
+      addCompLabel(wifiGroup, 'wifi', 'Smartphone Receiver', 3.05, 2.65, 0);
 
 
       function syncUI() {
@@ -6477,6 +6732,7 @@
         const isMicrowave = state.mode === 'microwave';
         const isWatch = state.mode === 'watch';
         const isAnc = state.mode === 'anc';
+        const isWifi = state.mode === 'wifi';
 
         // Tabs
         el('tab-train').className = isTrain
@@ -6536,6 +6792,7 @@
         microwaveGroup.visible = isMicrowave;
         watchGroup.visible = isWatch;
         ancGroup.visible = isAnc;
+        wifiGroup.visible = isWifi;
 
         // Normal vs Break It buttons
         el('btn-normal').className = !state.broken
@@ -7218,11 +7475,64 @@
       else if (reqMode === 'microwave' || reqMode === 'magnetron') { state.mode = 'microwave'; }
       else if (reqMode === 'watch' || reqMode === 'escapement') { state.mode = 'watch'; }
       else if (reqMode === 'anc' || reqMode === 'headphones' || reqMode === 'noise') { state.mode = 'anc'; }
+      else if (reqMode === 'wifi' || reqMode === 'router' || reqMode === 'wall' || reqMode === 'signal') { state.mode = 'wifi'; }
       else { state.mode = 'train'; }
 
-      // Per-demo Global Like & 5-Star Rating (Firebase Realtime DB REST + localStorage)
+      // Owner exclusion mode: open ?owner=1 once on your phone/PC to never count your own views (?owner=0 turns off)
+      let isSiteOwner = false;
+      try {
+        const ownParam = new URLSearchParams(window.location.search).get('owner');
+        if (ownParam === '1' || ownParam === 'true') {
+          localStorage.setItem('mf3d_is_owner', '1');
+        } else if (ownParam === '0' || ownParam === 'false') {
+          localStorage.removeItem('mf3d_is_owner');
+        }
+        isSiteOwner = localStorage.getItem('mf3d_is_owner') === '1';
+      } catch (e) {}
+
+      // Per-demo Global Views, Likes & 5-Star Rating (Firebase Realtime DB REST + localStorage)
       const FIREBASE_DB_URL = 'https://mechframe-lab-default-rtdb.firebaseio.com';
       const globalStatsCache = {};
+      function formatViewsCount(n) {
+        n = Math.max(0, Math.round(Number(n) || 0));
+        if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+        if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+        return String(n);
+      }
+      function updateTotalViewsBadge() {
+        const badge = el('gal-total-views');
+        if (badge) {
+          let total = 0;
+          Object.keys(globalStatsCache).forEach(k => {
+            total += Math.max(0, Number((globalStatsCache[k] && globalStatsCache[k].views) || 0));
+          });
+          badge.textContent = `👁 ${formatViewsCount(total)} total views`;
+        }
+        const ob = el('gal-owner-badge');
+        if (ob) ob.classList.toggle('hidden', !isSiteOwner);
+      }
+      async function trackUniqueModelView(m) {
+        if (!m || isSiteOwner || (typeof thumbsCapturing !== 'undefined' && thumbsCapturing)) return;
+        const vKey = 'mf3d_viewed_' + m;
+        try {
+          if (localStorage.getItem(vKey) === '1') return;
+          localStorage.setItem(vKey, '1');
+        } catch (e) {}
+        try {
+          const res = await fetch(`${FIREBASE_DB_URL}/stats/${encodeURIComponent(m)}/views.json`);
+          const cur = res.ok ? Math.max(0, Math.round(Number(await res.json()) || 0)) : 0;
+          const next = cur + 1;
+          await fetch(`${FIREBASE_DB_URL}/stats/${encodeURIComponent(m)}.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ views: next })
+          });
+          const prev = globalStatsCache[m] || { likes: 0, ratingSum: 0, ratingCount: 0, views: 0, loaded: true };
+          globalStatsCache[m] = { ...prev, views: next, loaded: true };
+          updateTotalViewsBadge();
+          if (typeof galleryOpen !== 'undefined' && galleryOpen) renderGalleryCards();
+        } catch (e) {}
+      }
       const feedbackKey = (m) => 'mf3d_fb_' + m;
       function loadFeedback(m) {
         try {
@@ -7236,7 +7546,7 @@
         try { localStorage.setItem(feedbackKey(m), JSON.stringify(fb)); } catch (e) {}
       }
       function getCachedStats(m) {
-        return globalStatsCache[m] || { likes: 0, ratingSum: 0, ratingCount: 0, loaded: false };
+        return globalStatsCache[m] || { likes: 0, ratingSum: 0, ratingCount: 0, views: 0, loaded: false };
       }
       async function fetchGlobalStats(m) {
         try {
@@ -7247,8 +7557,10 @@
             likes: Math.max(0, Number((data && data.likes) || 0)),
             ratingSum: Math.max(0, Number((data && data.ratingSum) || 0)),
             ratingCount: Math.max(0, Number((data && data.ratingCount) || 0)),
+            views: Math.max(0, Number((data && data.views) || 0)),
             loaded: true
           };
+          updateTotalViewsBadge();
           if (state.mode === m) syncFeedbackUI();
         } catch (e) {
           // Offline / blocked fallback keeps local state working cleanly
@@ -7484,13 +7796,15 @@
         { id: 'elevator', title: 'Elevator Safety Brake 3D', subtitle: 'Counterweight, hoist cable & Otis emergency wedges', keywords: 'elevator otis safety brake cable snap counterweight' },
         { id: 'microwave', title: 'Microwave Oven 3D', subtitle: 'Magnetron standing waves & metal fork plasma sparks', keywords: 'microwave magnetron waves faraday fork spark plasma' },
         { id: 'watch', title: 'Mechanical Watch 3D', subtitle: 'Interlocking gears, mainspring & oscillating balance wheel', keywords: 'mechanical watch movement escapement gears balance wheel' },
-        { id: 'anc', title: 'Noise-Cancelling ANC 3D', subtitle: 'Sound wave vs inverted anti-noise wave cancellation', keywords: 'noise cancelling headphones anc wave phase cancellation' }
+        { id: 'anc', title: 'Noise-Cancelling ANC 3D', subtitle: 'Sound wave vs inverted anti-noise wave cancellation', keywords: 'noise cancelling headphones anc wave phase cancellation' },
+        { id: 'wifi', title: 'Wi-Fi Router vs Wall 3D', subtitle: 'Radio waves, concrete rebar blocking & phone signal dBm', keywords: 'wifi router signal concrete wall rebar smartphone radio wave dbm' }
       ];
 
       const searchInput = el('search-input');
       const searchResults = el('search-results');
 
       function openDemoById(id) {
+        trackUniqueModelView(id);
         state.mode = id;
         state.broken = false;
         if (id === 'airbag') state.simTime = 0;
@@ -8163,6 +8477,53 @@
           ancInLine.geometry.attributes.position.needsUpdate = true;
           ancAntiLine.geometry.attributes.position.needsUpdate = true;
         }
+        if (state.mode === 'wifi') {
+          const thickFactor = state.broken ? (1.15 + (state.param / 100) * 1.15) : (0.28 + (state.param / 100) * 0.35);
+          wfWall.scale.x = thickFactor;
+          wfWallFrontSlab.scale.x = thickFactor;
+          wfWallFrontSlab.visible = state.broken;
+          wfRebarGroup.visible = state.broken;
+          wfWallMat.color.setHex(state.broken ? 0x8b95a3 : 0xcbd5e1);
+          wfWallMat.opacity = Math.max(0.18, (state.broken ? 0.80 : 0.42) - (state.xray / 100) * 0.56);
+
+          const attenuation = state.broken ? (0.14 + Math.max(0, (1 - state.param / 100) * 0.14)) : (0.86 - (state.param / 100) * 0.25);
+          const dbmVal = Math.round(state.broken ? (-78 - (state.param / 100) * 16) : (-38 - (state.param / 100) * 14));
+          const barsVal = dbmVal >= -52 ? 4 : (dbmVal >= -64 ? 3 : (dbmVal >= -75 ? 2 : 1));
+          updateWfPhoneScreen(barsVal, dbmVal, state.broken);
+
+          // Blink router activity LEDs
+          wfLedMeshes.forEach((lm, idx) => {
+            if (idx > 0) lm.visible = Math.sin(state.simTime * (8 + idx * 3)) > -0.4;
+          });
+
+          // Expand concentric cyan radio wave arcs across the room
+          wfWaves.forEach((w) => {
+            const p = (w.phase + state.simTime * 0.42) % 1.0;
+            const r = 0.25 + p * 6.2;
+            w.mesh.scale.set(r, r, 1);
+            const pastWall = (-2.65 + r) > 0.05;
+            if (pastWall) {
+              w.mat.opacity = Math.max(0.03, (1 - p) * 0.9 * attenuation);
+              w.mat.color.setHex(state.broken ? 0x0ea5e9 : 0x22d3ee);
+            } else {
+              w.mat.opacity = Math.max(0.0, (1 - p * 0.55) * 0.92);
+              w.mat.color.setHex(0x22d3ee);
+            }
+          });
+
+          // Reflected orange echo arcs bouncing back in Break It concrete mode
+          wfReflectWaves.forEach((rw) => {
+            if (!state.broken) {
+              rw.mat.opacity = 0;
+              return;
+            }
+            const rp = (rw.phase + state.simTime * 0.5) % 1.0;
+            const rr = 0.3 + rp * 2.5;
+            rw.mesh.scale.set(rr, rr, 1);
+            rw.mat.opacity = (1 - rp) * 0.52;
+          });
+        }
+
 
         updateCamera();
         renderer.render(scene, camera);
@@ -8200,13 +8561,16 @@
         elevator:    { cat: 'mechanical', icon: '🛗', bg: 'from-slate-800 via-slate-900 to-red-950/45',   tag: 'Safety' },
         microwave:   { cat: 'tech',       icon: '📡', bg: 'from-slate-800 via-cyan-950/50 to-slate-900',  tag: 'Everyday Tech' },
         watch:       { cat: 'mechanical', icon: '⌚', bg: 'from-zinc-800 via-amber-950/50 to-zinc-950',   tag: 'Horology' },
-        anc:         { cat: 'tech',       icon: '🎧', bg: 'from-slate-800 via-indigo-950/55 to-slate-900',tag: 'Acoustics' }
+        anc:         { cat: 'tech',       icon: '🎧', bg: 'from-slate-800 via-indigo-950/55 to-slate-900',tag: 'Acoustics' },
+        wifi:        { cat: 'tech',       icon: '📶', bg: 'from-slate-800 via-cyan-950/60 to-slate-900',  tag: 'Wi-Fi Signal' }
       };
 
-      let galleryOpen = !hasDirectDemo;
+      var galleryOpen = !hasDirectDemo;
       let galleryCat = 'all';
       const thumbCache = {};
-      let thumbsCapturing = false;
+      var thumbsCapturing = false;
+      var lastGalleryScrollY = 0;
+      var lastOpenedDemoId = null;
 
       function setViewMode(showGallery) {
         galleryOpen = showGallery;
@@ -8229,6 +8593,11 @@
       }
 
       function openDemoFromGallery(demoId) {
+        if (galleryOpen) {
+          lastGalleryScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+        }
+        lastOpenedDemoId = demoId;
+        trackUniqueModelView(demoId);
         window.scrollTo({ top: 0, behavior: 'auto' });
         state.mode = demoId;
         state.broken = false;
@@ -8243,12 +8612,34 @@
       }
 
       function returnToGallery() {
+        const prevDemo = lastOpenedDemoId || state.mode;
         try {
           const url = new URL(window.location.href);
           url.searchParams.delete('demo');
-          window.history.replaceState(null, '', url.pathname);
+          window.history.replaceState(null, '', url.pathname + (url.search ? url.search : ''));
         } catch (e) {}
         setViewMode(true);
+        const restoreScroll = () => {
+          if (lastGalleryScrollY > 0) {
+            window.scrollTo({ top: lastGalleryScrollY, behavior: 'auto' });
+          } else if (prevDemo) {
+            const card = document.querySelector(`[data-open-demo="${prevDemo}"]`);
+            if (card && card.scrollIntoView) {
+              card.scrollIntoView({ block: 'center', behavior: 'auto' });
+            }
+          }
+          if (prevDemo) {
+            const card = document.querySelector(`[data-open-demo="${prevDemo}"]`);
+            if (card) {
+              card.classList.add('ring-2', 'ring-amber-400');
+              setTimeout(() => card.classList.remove('ring-2', 'ring-amber-400'), 1400);
+            }
+          }
+        };
+        requestAnimationFrame(() => {
+          restoreScroll();
+          setTimeout(restoreScroll, 60);
+        });
       }
 
       function renderGalleryCards() {
@@ -8269,13 +8660,14 @@
           const meta = GALLERY_META[d.id] || { icon: '📦', bg: 'from-slate-800 to-slate-900', tag: '3D Model' };
           const st = globalStatsCache[d.id];
           const likes = st ? st.likes : 0;
+          const views = st ? (st.views || 0) : 0;
           const avg = st && st.ratingCount > 0 ? (st.ratingSum / st.ratingCount).toFixed(1) : '—';
           return `
             <button type="button" data-open-demo="${d.id}" class="group text-left rounded-2xl overflow-hidden bg-[#0e1524] border border-white/10 hover:border-amber-400/60 hover:-translate-y-0.5 transition shadow-lg flex flex-col">
               <div style="position:relative;height:176px;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;" class="bg-gradient-to-br ${meta.bg}">
                 ${thumbCache[d.id]
                   ? `<img src="${thumbCache[d.id]}" alt="${d.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />`
-                  : `<div class="flex flex-col items-center gap-1.5 text-slate-400"><span class="text-4xl opacity-80">${d.id === 'human' ? '🫀' : '⚙️'}</span><span class="text-[10px] font-semibold">${d.id === 'human' ? 'Tap to Load Full 3D' : 'Rendering 3D preview...'}</span></div>`}
+                  : `<div class="flex flex-col items-center gap-1.5 text-slate-300"><span class="text-4xl opacity-90">${meta.icon || '🫀'}</span><span class="text-[10px] font-semibold">${d.id === 'human' ? 'Tap to Load Full 3D' : 'Rendering 3D preview...'}</span></div>`}
                 <span style="position:absolute;top:10px;left:10px;z-index:2;" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-black/65 border border-white/15 text-slate-100">${meta.tag}</span>
                 <span style="position:absolute;bottom:10px;right:10px;z-index:2;" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-400/95 text-slate-950 opacity-0 group-hover:opacity-100 transition">Open 3D →</span>
               </div>
@@ -8287,6 +8679,7 @@
                 <div class="flex items-center justify-between pt-2 border-t border-white/5 text-[11px] text-slate-400 font-semibold">
                   <span>Interactive · X-Ray</span>
                   <span class="flex items-center gap-2.5">
+                    <span class="text-cyan-300">👁 ${formatViewsCount(views)}</span>
                     <span>❤️ ${likes}</span>
                     <span class="text-amber-400">★ ${avg}</span>
                   </span>
@@ -8355,7 +8748,9 @@
             ctx.drawImage(canvas, 0, 0, tw, th);
             thumbCache[id] = comp.toDataURL('image/jpeg', 0.92);
 
-            if (galleryOpen) {
+            updateTotalViewsBadge();
+      if (hasDirectDemo) trackUniqueModelView(state.mode);
+      if (galleryOpen) {
               const cardBtn = document.querySelector(`[data-open-demo="${id}"]`);
               if (cardBtn) {
                 const slot = cardBtn.firstElementChild;
@@ -8385,9 +8780,11 @@
                 likes: Math.max(0, Number(d.likes || 0)),
                 ratingSum: Math.max(0, Number(d.ratingSum || 0)),
                 ratingCount: Math.max(0, Number(d.ratingCount || 0)),
+                views: Math.max(0, Number(d.views || 0)),
                 loaded: true
               };
             });
+            updateTotalViewsBadge();
             if (galleryOpen) renderGalleryCards();
           }
         } catch (e) {}
@@ -8590,6 +8987,12 @@
           enBreak: "Break It: Shifting the anti-noise phase breaks cancellation and boosts loud screeching noise.",
           hi: "नॉइज़-कैंसलिंग हेडफोन बाहर के शोर की उल्टी एंटी-नॉइज़ तरंग चलाते हैं। दोनों तरंगें टकराकर एक-दूसरे को खत्म कर देती हैं।",
           hiBreak: "Break It: फेज़ गड़बड़ाते ही शोर कम होने के बजाय और तेज़ हो जाता है।"
+        },
+        wifi: {
+          en: "A Wi-Fi router sends radio waves across the room straight to your phone. Through light drywall, signal stays strong around minus 42 dBm.",
+          enBreak: "Break It: A thick reinforced concrete wall with steel rebar absorbs and reflects those waves back, slashing your phone signal down below minus 80 dBm.",
+          hi: "वाई-फाई राउटर रेडियो तरंगें सीधे तुम्हारे फोन तक भेजता है। हल्की दीवार से सिग्नल मज़बूत रहता है।",
+          hiBreak: "Break It: मोटी कंक्रीट और सरिये वाली दीवार तरंगों को सोखकर वापस लौटा देती है, जिससे फोन का सिग्नल बहुत कमज़ोर हो जाता है।"
         }
       };
 
