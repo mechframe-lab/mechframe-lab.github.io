@@ -471,7 +471,7 @@
         <div class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate leading-tight">
           MechFrame <span class="text-amber-400">3D Lab</span>
         </div>
-        <div class="text-[10px] sm:text-xs text-slate-400 truncate leading-tight">Break it in 1 tap. Learn why it works. · v6.7</div>
+        <div class="text-[10px] sm:text-xs text-slate-400 truncate leading-tight">Break it in 1 tap. Learn why it works. · v7.0</div>
       </div>
     </button>
 
@@ -582,7 +582,7 @@
 
     <!-- Floating Left Labeled / Unlabeled Component Names Toggle -->
     <button id="btn-toggle-labels" type="button" aria-label="Toggle 3D component labels" title="Show or hide 3D component names" style="z-index:45;" class="absolute top-[54px] left-3 px-2.5 py-1 rounded-lg glass border border-emerald-400/45 text-[10px] sm:text-[11px] font-bold text-emerald-300 hover:bg-white/15 transition flex items-center gap-1 shadow">
-      🏷️ Labeled
+      🚫 Unlabeled
     </button>
 
     <!-- Floating Top Right Camera Presets + Mobile Zoom Buttons -->
@@ -684,6 +684,11 @@
       <div class="w-full max-w-2xl flex flex-wrap items-center justify-center gap-1.5 px-1" id="ep-tabs"></div>
 
       <div class="text-[10px] text-slate-400 text-center">Use ◀ ▶ arrows or click any slide · Scroll / slider to zoom 5.0× · Drag inside lens to pan · Esc to close</div>
+    </div>
+    <div id="gun-quick-bar" class="hidden absolute top-[86px] left-3 flex flex-col items-start gap-1.5 z-20">
+      <button id="btn-gun-light" type="button" class="px-2.5 py-1.5 rounded-lg glass border border-amber-400/60 text-[11px] font-bold text-amber-300 hover:bg-amber-400/20 hover:text-white transition">💡 Studio Light: BRIGHT</button>
+      <button id="btn-gun-explode" type="button" class="px-2.5 py-1.5 rounded-lg glass border border-cyan-400/50 text-[11px] font-bold text-cyan-300 hover:bg-cyan-400/20 hover:text-white transition">🧩 Explode Parts</button>
+      <button id="btn-gun-cycle" type="button" class="px-2.5 py-1.5 rounded-lg glass border border-emerald-400/50 text-[11px] font-bold text-emerald-300 hover:bg-emerald-400/20 hover:text-white transition">⚙ Cycle Action</button>
     </div>
     <div id="electrolysis-quick-bar" class="hidden absolute top-[86px] left-3 flex flex-col items-start gap-1.5 z-20">
       <button id="btn-elec-switch" type="button" class="px-2.5 py-1.5 rounded-lg glass border border-emerald-400/50 text-[11px] font-bold text-emerald-300 hover:bg-emerald-400/20 hover:text-white transition">🔌 Switch: CLOSED</button>
@@ -10624,7 +10629,7 @@
       const mcBeam = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.35, 24, 1, true), mcBeamMat);
       mcBeam.position.set(0.32, -0.15, 0);
       mcBeam.rotation.x = Math.PI;
-      mcPivot.add(mcBeam);
+      mcBeam.visible = false; // cone removed per user request
       const mcLight = new THREE.PointLight(0xe0f2fe, 1.2, 7);
       mcLight.position.set(0.32, -0.35, 0);
       mcPivot.add(mcLight);
@@ -10814,6 +10819,7 @@
       // ============================================================
       // 51. REALISTIC CEILING FAN 3D (Real GLB · Poly Haven CC0 · 0.77 MB)
       // ============================================================
+
       const ceilingfanGroup = new THREE.Group();
       ceilingfanGroup.visible = false;
       scene.add(ceilingfanGroup);
@@ -10931,6 +10937,8 @@
               }
             });
             rfPivot.add(root);
+            computeExplodeVectors(rfMeshes, 0.55);
+            applyGunMaterialLighting(rfMeshes);
             rfLoaded = true;
             rfLoading = false;
             if (typeof syncUI === 'function' && state.mode === 'rifle') syncUI();
@@ -10949,11 +10957,138 @@
       addCompLabel(rifleGroup, 'rifle', 'Wrapped Wood Stock', -1.85, -0.25, 0.25);
 
       // ============================================================
+
+      // Shared Gun Showcase Features: 3-Point Studio Light + Exploded Field-Strip + Mechanical Cycle
+      let gunStudioBright = true;
+      let gunExploded = false;
+      let gunExplodeAmt = 0; // animated 0..1
+      let gunCycleTimer = 0; // animated recoil/action timer
+      let gunAudioCtx = null;
+
+      function playGunMechClick() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!gunAudioCtx) gunAudioCtx = new AC();
+          if (gunAudioCtx.state === 'suspended') gunAudioCtx.resume().catch(() => {});
+          const now = gunAudioCtx.currentTime;
+          // Crisp dual metallic bolt/rack click
+          [0, 0.11].forEach((offset, idx) => {
+            const osc = gunAudioCtx.createOscillator();
+            const g = gunAudioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(idx === 0 ? 680 : 420, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(idx === 0 ? 180 : 110, now + offset + 0.065);
+            g.gain.setValueAtTime(0.18, now + offset);
+            g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.075);
+            osc.connect(g); g.connect(gunAudioCtx.destination);
+            osc.start(now + offset); osc.stop(now + offset + 0.085);
+          });
+        } catch (e) {}
+      }
+
+      const gunStudioLights = [];
+      function addGunStudioLightRig(targetGroup) {
+        const key = new THREE.DirectionalLight(0xfff4e0, 2.1);
+        key.position.set(3.5, 4.0, 5.5);
+        const fill = new THREE.DirectionalLight(0xdbeafe, 1.45);
+        fill.position.set(-4.5, 2.5, 4.2);
+        const back = new THREE.DirectionalLight(0xffffff, 1.25);
+        back.position.set(0.0, 3.0, -5.5);
+        const bottom = new THREE.PointLight(0xe2e8f0, 1.35, 14);
+        bottom.position.set(0, -2.5, 2.5);
+        targetGroup.add(key, fill, back, bottom);
+        gunStudioLights.push({ key, fill, back, bottom });
+      }
+      addGunStudioLightRig(rifleGroup);
+
+      function applyGunMaterialLighting(items) {
+        try {
+        items.forEach(item => {
+          const mat = item.mesh.material;
+          if (!mat) return;
+          if (item.baseMetal === undefined) item.baseMetal = mat.metalness !== undefined ? mat.metalness : 0.4;
+          if (item.baseRough === undefined) item.baseRough = mat.roughness !== undefined ? mat.roughness : 0.5;
+          if (item.baseColor === undefined && mat.color) item.baseColor = mat.color.clone();
+          if (gunStudioBright) {
+            if (mat.metalness !== undefined) mat.metalness = Math.min(item.baseMetal, 0.35);
+            if (mat.roughness !== undefined) mat.roughness = Math.max(item.baseRough, 0.42);
+            if (mat.color && item.baseColor) {
+              mat.color.copy(item.baseColor).multiplyScalar(1.38);
+              mat.color.r = Math.min(1, mat.color.r);
+              mat.color.g = Math.min(1, mat.color.g);
+              mat.color.b = Math.min(1, mat.color.b);
+            }
+          } else {
+            if (mat.metalness !== undefined) mat.metalness = item.baseMetal;
+            if (mat.roughness !== undefined) mat.roughness = item.baseRough;
+            if (mat.color && item.baseColor) mat.color.copy(item.baseColor);
+          }
+          mat.needsUpdate = true;
+        });
+        } catch (e) {}
+      }
+
+      function computeExplodeVectors(items, scaleAmt) {
+        try {
+        items.forEach((item, idx) => {
+          if (!item.basePos) item.basePos = item.mesh.position.clone();
+          if (!item.explodeDir) {
+            const box = new THREE.Box3().setFromObject(item.mesh);
+            const c = new THREE.Vector3(); box.getCenter(c);
+            const nm = (item.mesh.name || '').toLowerCase();
+            const dir = new THREE.Vector3(c.x * 0.45, c.y * 0.9, c.z * 0.6);
+            if (nm.includes('mag') || nm.includes('uspalm') || nm.includes('bullet')) dir.set(0, -1.0, 0.1);
+            else if (nm.includes('scope') || nm.includes('rail') || nm.includes('b33') || nm.includes('dust')) dir.set(0, 1.0, 0);
+            else if (nm.includes('stock') || nm.includes('pt1')) dir.set(-1.1, 0.15, 0);
+            else if (nm.includes('barrel') || nm.includes('comp') || nm.includes('muzzle')) dir.set(1.0, 0.15, 0);
+            else if (nm.includes('bolt')) dir.set(-0.25, 0.45, 0.9);
+            else if (dir.lengthSq() < 0.02) dir.set((idx % 2 ? 1 : -1) * 0.25, (idx % 3 - 1) * 0.35, 0.2);
+            item.explodeDir = dir.normalize().multiplyScalar(scaleAmt);
+          }
+        });
+        } catch (e) {}
+      }
+
+      function syncGunStudioLights() {
+        gunStudioLights.forEach(rig => {
+          rig.key.intensity = gunStudioBright ? 2.25 : 0.9;
+          rig.fill.intensity = gunStudioBright ? 1.55 : 0.35;
+          rig.back.intensity = gunStudioBright ? 1.35 : 0.45;
+          rig.bottom.intensity = gunStudioBright ? 1.45 : 0.15;
+        });
+        applyGunMaterialLighting(rfMeshes);
+        applyGunMaterialLighting(akmnMeshes);
+        applyGunMaterialLighting(akmnzMeshes);
+      }
+
+      function updateGunButtonsUI() {
+        const bl = el('btn-gun-light');
+        if (bl) {
+          bl.textContent = gunStudioBright ? '💡 Studio Light: BRIGHT' : '💡 Studio Light: NORMAL';
+          bl.className = gunStudioBright
+            ? 'px-2.5 py-1.5 rounded-lg glass border border-amber-400/60 text-[11px] font-bold text-amber-300 hover:bg-amber-400/20 hover:text-white transition'
+            : 'px-2.5 py-1.5 rounded-lg glass border border-slate-500/50 text-[11px] font-bold text-slate-300 hover:bg-white/10 transition';
+        }
+        const be = el('btn-gun-explode');
+        if (be) {
+          be.textContent = gunExploded ? '🧩 Assemble Parts' : '🧩 Explode Parts';
+          be.className = gunExploded
+            ? 'px-2.5 py-1.5 rounded-lg glass border border-cyan-300 text-[11px] font-bold bg-cyan-400/25 text-white transition'
+            : 'px-2.5 py-1.5 rounded-lg glass border border-cyan-400/50 text-[11px] font-bold text-cyan-300 hover:bg-cyan-400/20 hover:text-white transition';
+        }
+      }
+
+      if (el('btn-gun-light')) el('btn-gun-light').addEventListener('click', () => { gunStudioBright = !gunStudioBright; syncGunStudioLights(); updateGunButtonsUI(); });
+      if (el('btn-gun-explode')) el('btn-gun-explode').addEventListener('click', () => { gunExploded = !gunExploded; playGunMechClick(); updateGunButtonsUI(); });
+      if (el('btn-gun-cycle')) el('btn-gun-cycle').addEventListener('click', () => { gunCycleTimer = 0.52; playGunMechClick(); });
+
       // 53. AKMN 7.62 CLASSIC 3D (Real GLB · Optimized 4.93 MB)
       // ============================================================
       const akmnGroup = new THREE.Group();
       akmnGroup.visible = false;
       scene.add(akmnGroup);
+      addGunStudioLightRig(akmnGroup);
       const akmnPivot = new THREE.Group();
       akmnGroup.add(akmnPivot);
       let akmnLoaded = false, akmnLoading = false;
@@ -11003,6 +11138,8 @@
               }
             });
             akmnPivot.add(root);
+            computeExplodeVectors(akmnMeshes, 0.95);
+            applyGunMaterialLighting(akmnMeshes);
             akmnLoaded = true; akmnLoading = false;
             if (typeof syncUI === 'function' && state.mode === 'akmn') syncUI();
           },
@@ -11025,6 +11162,7 @@
       const akmnzGroup = new THREE.Group();
       akmnzGroup.visible = false;
       scene.add(akmnzGroup);
+      addGunStudioLightRig(akmnzGroup);
       const akmnzPivot = new THREE.Group();
       akmnzGroup.add(akmnzPivot);
       let akmnzLoaded = false, akmnzLoading = false;
@@ -11060,6 +11198,8 @@
               }
             });
             akmnzPivot.add(root);
+            computeExplodeVectors(akmnzMeshes, 0.95);
+            applyGunMaterialLighting(akmnzMeshes);
             akmnzLoaded = true; akmnzLoading = false;
             if (typeof syncUI === 'function' && state.mode === 'akmnz') syncUI();
           },
@@ -11835,6 +11975,7 @@
       akmnzGroup.visible = isAkmnz;
       electrolysisGroup.visible = isElectrolysis;
       if (el('electrolysis-quick-bar')) el('electrolysis-quick-bar').classList.toggle('hidden', !isElectrolysis);
+      if (el('gun-quick-bar')) el('gun-quick-bar').classList.toggle('hidden', !(isRifle || isAkmn || isAkmnz));
 
         // Normal vs Break It buttons
         el('btn-normal').className = !state.broken
@@ -14495,52 +14636,80 @@
           ensureMicroscopeLoaded();
           const bNorm = state.param / 100;
           const flick = state.broken ? (Math.random() > 0.45 ? 0.1 : 1.0) : 1.0;
-          mcBeamMat.opacity = (0.08 + bNorm * 0.36) * flick;
+          mcBeam.visible = false; mcBeamMat.opacity = (0.08 + bNorm * 0.36) * flick;
           mcLight.intensity = (0.2 + bNorm * 1.6) * flick;
-          mcPivot.rotation.y += dt * (state.broken ? 0.6 * Math.sin(state.simTime * 16) : 0.12);
+          if (!state.paused) mcPivot.rotation.y += dt * (state.broken ? 0.6 * Math.sin(state.simTime * 16) : 0.12);
           const xOp = Math.max(0.22, 1.0 - (state.xray / 100) * 0.78);
           mcMeshes.forEach(m => { m.material.opacity = xOp; });
         }
         if (state.mode === 'ceilingfan') {
           ensureCeilingFanLoaded();
-          if (cfBlades) {
+          if (cfBlades && !state.paused) {
             const radPerSec = state.broken ? 2.6 : ((state.param / 100) * 14.0);
             cfBlades.rotation.y += dt * radPerSec;
           }
-          cfPivot.rotation.z = state.broken ? Math.sin(state.simTime * 20) * 0.045 : 0;
-          cfLamp.intensity = state.broken ? (0.4 + Math.random() * 1.1) : 1.35;
+          cfPivot.rotation.z = (state.broken && !state.paused) ? Math.sin(state.simTime * 20) * 0.045 : 0;
+          cfLamp.intensity = state.broken ? (0.4 + Math.random() * 1.1) : 1.45;
           const xOp = Math.max(0.28, 1.0 - (state.xray / 100) * 0.72);
           cfMeshes.forEach(m => { m.material.opacity = xOp; });
         }
+        if (state.mode === 'rifle' || state.mode === 'akmn' || state.mode === 'akmnz') {
+          const tgtExp = gunExploded ? 1 : 0;
+          gunExplodeAmt += (tgtExp - gunExplodeAmt) * Math.min(1, dt * 6.5);
+          if (gunCycleTimer > 0) gunCycleTimer = Math.max(0, gunCycleTimer - dt);
+        }
+        const cycleWave = gunCycleTimer > 0 ? Math.sin((gunCycleTimer / 0.52) * Math.PI) : 0;
         if (state.mode === 'rifle') {
           ensureRifleLoaded();
-          const rotSpd = ((state.param - 50) / 50) * 0.45;
-          rfPivot.rotation.y += dt * rotSpd;
+          rfPivot.rotation.y += dt * (((state.param - 50) / 50) * 0.45);
+          rfPivot.position.x = -cycleWave * 0.22;
+          rfPivot.rotation.z = cycleWave * 0.06;
           const xAlpha = Math.max(0.18, 1.0 - (state.xray / 100) * 0.80);
           rfMeshes.forEach(item => {
             if (item.isStock) item.mesh.material.opacity = xAlpha;
+            if (item.basePos && item.explodeDir) {
+              item.mesh.position.copy(item.basePos).addScaledVector(item.explodeDir, gunExplodeAmt);
+            }
           });
-          if (rfBoltA && rfBoltBase) {
-            const slide = state.broken ? (0.09 + Math.sin(state.simTime * 4.5) * 0.06) : 0;
+          if (rfBoltA && rfBoltBase && gunExplodeAmt < 0.05) {
+            const slide = state.broken ? (0.09 + Math.sin(state.simTime * 4.5) * 0.06) : (cycleWave * 0.16);
             rfBoltA.position.z = rfBoltBase.z - slide;
           }
-          if (rfBullet && rfBulletBase) {
+          if (rfBullet && rfBulletBase && gunExplodeAmt < 0.05) {
             rfBullet.position.y = rfBulletBase.y + (state.broken ? Math.sin(state.simTime * 3.2) * 0.02 : 0);
           }
         }
         if (state.mode === 'akmn') {
           ensureAkmnLoaded();
           akmnPivot.rotation.y += dt * (((state.param - 50) / 50) * 0.45);
+          akmnPivot.position.x = -cycleWave * 0.24;
+          akmnPivot.rotation.z = cycleWave * 0.06;
           const xAlpha = Math.max(0.18, 1.0 - (state.xray / 100) * 0.80);
-          akmnMeshes.forEach(item => { if (item.isOuter) item.mesh.material.opacity = xAlpha; });
-          akmnMagObjs.forEach(m => { m.obj.position.y = m.baseY - (state.broken ? (0.04 + Math.abs(Math.sin(state.simTime * 2.4)) * 0.06) : 0); });
+          akmnMeshes.forEach(item => {
+            if (item.isOuter) item.mesh.material.opacity = xAlpha;
+            if (item.basePos && item.explodeDir) {
+              item.mesh.position.copy(item.basePos).addScaledVector(item.explodeDir, gunExplodeAmt);
+            }
+          });
+          if (gunExplodeAmt < 0.05) {
+            akmnMagObjs.forEach(m => { m.obj.position.y = m.baseY - (state.broken ? (0.04 + Math.abs(Math.sin(state.simTime * 2.4)) * 0.06) : (cycleWave * 0.05)); });
+          }
         }
         if (state.mode === 'akmnz') {
           ensureAkmnzLoaded();
           akmnzPivot.rotation.y += dt * (((state.param - 50) / 50) * 0.45);
+          akmnzPivot.position.x = -cycleWave * 0.24;
+          akmnzPivot.rotation.z = cycleWave * 0.06;
           const xAlpha = Math.max(0.18, 1.0 - (state.xray / 100) * 0.80);
-          akmnzMeshes.forEach(item => { if (item.isOuter) item.mesh.material.opacity = xAlpha; });
-          akmnzMagObjs.forEach(m => { m.obj.position.y = m.baseY - (state.broken ? (0.04 + Math.abs(Math.sin(state.simTime * 2.4)) * 0.06) : 0); });
+          akmnzMeshes.forEach(item => {
+            if (item.isOuter) item.mesh.material.opacity = xAlpha;
+            if (item.basePos && item.explodeDir) {
+              item.mesh.position.copy(item.basePos).addScaledVector(item.explodeDir, gunExplodeAmt);
+            }
+          });
+          if (gunExplodeAmt < 0.05) {
+            akmnzMagObjs.forEach(m => { m.obj.position.y = m.baseY - (state.broken ? (0.04 + Math.abs(Math.sin(state.simTime * 2.4)) * 0.06) : (cycleWave * 0.05)); });
+          }
         }
         if (state.mode === 'electrolysis') {
           const targetBlade = elecSwitchOn ? 0.0 : 0.78;
@@ -14677,7 +14846,9 @@
           });
         }
         if (state.mode === 'dcfan') {
-          dfRotor.rotation.z -= dt * (state.broken ? 0.4 * Math.sin(state.simTime * 28) : (2.0 + (state.param / 100) * 20.0));
+          if (!state.paused) {
+            dfRotor.rotation.z -= dt * (state.broken ? 0.4 * Math.sin(state.simTime * 28) : (2.0 + (state.param / 100) * 20.0));
+          }
         }
 
 
@@ -14772,7 +14943,7 @@
         } else {
           renderGalleryCards();
           loadAllGalleryStats();
-          if (!thumbsCapturing) captureAllThumbnails();
+          if (!thumbsCapturing) setTimeout(() => { if (!thumbsCapturing && galleryOpen) captureAllThumbnails(); }, 450);
         }
       }
 
@@ -15437,7 +15608,7 @@
       // ============================================================
       // LABELED / UNLABELED 3D VIEW TOGGLE
       // ============================================================
-      let showLabels = true;
+      let showLabels = false;
       function applyLabelsVisibility() {
         scene.traverse(obj => {
           if (obj && obj.isSprite && obj.userData.isCompLabel) {
@@ -15464,6 +15635,7 @@
         _origSyncForLabels();
         if (!showLabels) applyLabelsVisibility();
       };
+      applyLabelsVisibility();
 
       if (rafId) cancelAnimationFrame(rafId);
       animate(performance.now());
