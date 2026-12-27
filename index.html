@@ -471,7 +471,7 @@
         <div class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate leading-tight">
           MechFrame <span class="text-amber-400">3D Lab</span>
         </div>
-        <div class="text-[10px] sm:text-xs text-slate-400 truncate leading-tight">Break it in 1 tap. Learn why it works. · v6.6</div>
+        <div class="text-[10px] sm:text-xs text-slate-400 truncate leading-tight">Break it in 1 tap. Learn why it works. · v6.7</div>
       </div>
     </button>
 
@@ -10635,7 +10635,7 @@
         mcLoading = true;
         const loader = new THREE.GLTFLoader();
         loader.load(
-          './models/microscope.glb',
+          './microscope.glb',
           (gltf) => {
             const root = gltf.scene;
             const box = new THREE.Box3().setFromObject(root);
@@ -10662,7 +10662,7 @@
           () => {
             mcLoading = false;
             const st = el('status-text');
-            if (st && state.mode === 'microscope') st.textContent = 'UPLOAD models/microscope.glb';
+            if (st && state.mode === 'microscope') st.textContent = 'UPLOAD microscope.glb';
           }
         );
       }
@@ -10835,7 +10835,7 @@
         cfLoading = true;
         const loader = new THREE.GLTFLoader();
         loader.load(
-          './models/ceiling_fan.glb',
+          './ceiling_fan.glb',
           (gltf) => {
             const root = gltf.scene;
             const box = new THREE.Box3().setFromObject(root);
@@ -10867,7 +10867,7 @@
           () => {
             cfLoading = false;
             const st = el('status-text');
-            if (st && state.mode === 'ceilingfan') st.textContent = 'UPLOAD models/ceiling_fan.glb';
+            if (st && state.mode === 'ceilingfan') st.textContent = 'UPLOAD ceiling_fan.glb';
           }
         );
       }
@@ -10900,7 +10900,7 @@
         if (statusEl && state.mode === 'rifle') statusEl.textContent = 'LOADING 3D GLB (2.25 MB)…';
         const loader = new THREE.GLTFLoader();
         loader.load(
-          './models/bolt_action_rifle.glb',
+          './bolt_action_rifle.glb',
           (gltf) => {
             const root = gltf.scene;
             // Auto-fit & center horizontally
@@ -10938,7 +10938,7 @@
           undefined,
           () => {
             rfLoading = false;
-            if (statusEl && state.mode === 'rifle') statusEl.textContent = 'UPLOAD models/bolt_action_rifle.glb';
+            if (statusEl && state.mode === 'rifle') statusEl.textContent = 'UPLOAD bolt_action_rifle.glb';
           }
         );
       }
@@ -10979,7 +10979,7 @@
         const statusEl = el('status-text');
         if (statusEl && state.mode === 'akmn') statusEl.textContent = 'LOADING GLB (4.93 MB)…';
         new THREE.GLTFLoader().load(
-          './models/akmn.glb',
+          './akmn.glb',
           (gltf) => {
             const root = gltf.scene;
             const box = new THREE.Box3().setFromObject(root);
@@ -11009,7 +11009,7 @@
           undefined,
           () => {
             akmnLoading = false;
-            if (statusEl && state.mode === 'akmn') statusEl.textContent = 'UPLOAD models/akmn.glb';
+            if (statusEl && state.mode === 'akmn') statusEl.textContent = 'UPLOAD akmn.glb';
           }
         );
       }
@@ -11036,7 +11036,7 @@
         const statusEl = el('status-text');
         if (statusEl && state.mode === 'akmnz') statusEl.textContent = 'LOADING GLB (9.58 MB)…';
         new THREE.GLTFLoader().load(
-          './models/akmn_zenitco.glb',
+          './akmn_zenitco.glb',
           (gltf) => {
             const root = gltf.scene;
             const box = new THREE.Box3().setFromObject(root);
@@ -11066,7 +11066,7 @@
           undefined,
           () => {
             akmnzLoading = false;
-            if (statusEl && state.mode === 'akmnz') statusEl.textContent = 'UPLOAD models/akmn_zenitco.glb';
+            if (statusEl && state.mode === 'akmnz') statusEl.textContent = 'UPLOAD akmn_zenitco.glb';
           }
         );
       }
