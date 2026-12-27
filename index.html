@@ -453,7 +453,7 @@
         <div class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate leading-tight">
           MechFrame <span class="text-amber-400">3D Lab</span>
         </div>
-        <div class="text-[10px] sm:text-xs text-slate-400 truncate leading-tight">Break it in 1 tap. Learn why it works. · v7.6</div>
+        <div class="text-[10px] sm:text-xs text-slate-400 truncate leading-tight">Break it in 1 tap. Learn why it works. · v7.8</div>
       </div>
     </button>
 
@@ -11847,9 +11847,9 @@
             el('stat4-val').textContent = 'CUSHIONED';
             el('stat4-val').className = 'text-base font-extrabold text-emerald-400 mt-1';
             el('stat4-sub').textContent = 'Head absorbs safely';
-            ventGroup.visible = true;
+            // ventGroup.visible = true;
             bagMat.color.setHex(0xf8fafc);
-            gasMat.color.setHex(0x38bdf8);
+            // gasMat.color.setHex(0x38bdf8);
           } else {
             el('stat3-val').textContent = 'SEALED';
             el('stat3-val').className = 'text-xl font-extrabold text-red-400 mt-1';
@@ -11857,9 +11857,9 @@
             el('stat4-val').textContent = 'BOUNCE RISK';
             el('stat4-val').className = 'text-base font-extrabold text-red-400 mt-1';
             el('stat4-sub').textContent = 'Violent rebound';
-            ventGroup.visible = false;
+            // ventGroup.visible = false;
             bagMat.color.setHex(0xfecaca);
-            gasMat.color.setHex(0xef4444);
+            // gasMat.color.setHex(0xef4444);
           }
         } else if (isHuman) {
           // HUMAN BODY 3D ATLAS UI (Fixed Model + System Layer ON/OFF)
@@ -13093,6 +13093,30 @@
       // Live Search Registry (add future demos here to make them instantly searchable!)
       const SEARCH_DEMOS = [
         {
+          id: 'cradle',
+          title: "Newton's Cradle 3D",
+          subtitle: '5 chrome balls · drag 1, 2 or 3 for momentum transfer',
+          keywords: 'newton cradle pendulum 5 balls chrome momentum energy steel physics drag'
+        },
+        { id: 'ceilingfan', title: 'Realistic Ceiling Fan 3D', subtitle: 'Realistic spinning ceiling fan — 4 blades & warm LED dome light', keywords: 'ceiling fan spinning blades glb pbr realistic home appliance light motor poly haven' },
+        { id: 'microscope', title: 'Binocular Microscope 3D', subtitle: 'Binocular compound microscope — eyepieces, objectives & 14 HD slides', keywords: 'microscope biology lab optics lens eyepiece stage glb pbr realistic science' },
+        { id: 'coaster', title: 'Roller Coaster Loop 3D', subtitle: 'Clothoid teardrop vs high-G circular loop track', keywords: 'roller coaster loop clothoid g force physics centripetal' },
+        { id: 'ferris', title: 'Ferris Wheel 3D', subtitle: 'Cream A-frame, 20 self-leveling red gondolas, boarding platform & booth', keywords: 'ferris wheel carnival ride gondolas spokes a-frame amusement park' },
+        { id: 'periodic', title: 'Periodic Table 3D', subtitle: '118 color-coded 3D hexagonal element tiles from H to Og', keywords: 'periodic table chemistry elements hexagon hydrogen gold oxygen metals noble gas' },
+        {
+          id: 'human',
+          title: 'Human Body 3D',
+          subtitle: 'Toggle Nervous, Digestive, Heart, Lungs & Skeleton layers',
+          keywords: 'human body anatomy nervous digestive skeleton heart lungs brain blood organs layers'
+        },
+        { id: 'dragon', title: 'Dragon Boat Swing 3D', subtitle: 'Colorful mela Columbus ride with twin dragons, pendulum swing & X-Ray keel', keywords: 'dragon boat swing columbus mela ride pendulum carnival amusement park' },
+        {
+          id: 'pendulum',
+          title: 'Double Pendulum 3D',
+          subtitle: 'Smooth swing vs. chaotic 0.45° twin divergence',
+          keywords: 'double pendulum chaos theory physics arms ribbon trail'
+        },
+        {
           id: 'train',
           title: 'Train Wheel 3D',
           subtitle: 'Steel wheelset, curves, sparks & 8-wheel coach',
@@ -13105,18 +13129,6 @@
           keywords: 'airbag car crash safety 30ms nitrogen vent dummy steering wheel bounce'
         },
         {
-          id: 'human',
-          title: 'Human Body 3D',
-          subtitle: 'Toggle Nervous, Digestive, Heart, Lungs & Skeleton layers',
-          keywords: 'human body anatomy nervous digestive skeleton heart lungs brain blood organs layers'
-        },
-        {
-          id: 'cradle',
-          title: "Newton's Cradle 3D",
-          subtitle: '5 chrome balls · drag 1, 2 or 3 for momentum transfer',
-          keywords: 'newton cradle pendulum 5 balls chrome momentum energy steel physics drag'
-        },
-        {
           id: 'engine',
           title: 'Four-Stroke Engine 3D',
           subtitle: 'Machined piston, valves, crankshaft & timing belt break',
@@ -13127,12 +13139,6 @@
           title: 'Solar System 3D',
           subtitle: '8 orbiting planets · toggle Sun gravity OFF',
           keywords: 'solar system planets sun earth mars jupiter saturn rings gravity orbit space'
-        },
-        {
-          id: 'pendulum',
-          title: 'Double Pendulum 3D',
-          subtitle: 'Smooth swing vs. chaotic 0.45° twin divergence',
-          keywords: 'double pendulum chaos theory physics arms ribbon trail'
         },
         {
           id: 'dna',
@@ -13192,7 +13198,6 @@
         { id: 'transformer', title: 'AC Transformer 3D', subtitle: 'Laminated core, copper coils & magnetic flux pulses', keywords: 'transformer ac coil magnetic flux voltage step up jee physics' },
         { id: 'rocket', title: 'Rocket Engine 3D', subtitle: 'De Laval bell nozzle, cooling rings & Mach exhaust plume', keywords: 'rocket engine de laval nozzle thrust combustion aerospace' },
         { id: 'optics', title: 'Optics & Camera Lens 3D', subtitle: 'Interactive convex lens focusing rays onto CMOS sensor', keywords: 'optics lens convex light ray focus camera telescope physics' },
-        { id: 'coaster', title: 'Roller Coaster Loop 3D', subtitle: 'Clothoid teardrop vs high-G circular loop track', keywords: 'roller coaster loop clothoid g force physics centripetal' },
         { id: 'damper', title: 'Mass Damper 3D', subtitle: 'Taipei 101 giant golden steel pendulum vs earthquakes', keywords: 'tuned mass damper skyscraper taipei 101 earthquake sway' },
         { id: 'jet', title: 'Turbofan Jet Engine 3D', subtitle: '18-blade fan, compressor, combustor & stall flame', keywords: 'jet engine turbofan fan blades bird strike stall aircraft' },
         { id: 'elevator', title: 'Elevator Safety Brake 3D', subtitle: 'Counterweight, hoist cable & Otis emergency wedges', keywords: 'elevator otis safety brake cable snap counterweight' },
@@ -13201,8 +13206,6 @@
         { id: 'anc', title: 'Noise-Cancelling ANC 3D', subtitle: 'Sound wave vs inverted anti-noise wave cancellation', keywords: 'noise cancelling headphones anc wave phase cancellation' },
         { id: 'wifi', title: 'Wi-Fi Router vs Wall 3D', subtitle: 'Radio waves, concrete rebar blocking & phone signal dBm', keywords: 'wifi router signal concrete wall rebar smartphone radio wave dbm' },
         { id: 'plane', title: 'Commercial Jet Aeroplane 3D', subtitle: 'Ultra-realistic airliner with X-Ray ribs, wing fuel tanks & flameout', keywords: 'aeroplane airplane plane aircraft jet airliner wings turbofan flight' },
-        { id: 'ferris', title: 'Ferris Wheel 3D', subtitle: 'Cream A-frame, 20 self-leveling red gondolas, boarding platform & booth', keywords: 'ferris wheel carnival ride gondolas spokes a-frame amusement park' },
-        { id: 'dragon', title: 'Dragon Boat Swing 3D', subtitle: 'Colorful mela Columbus ride with twin dragons, pendulum swing & X-Ray keel', keywords: 'dragon boat swing columbus mela ride pendulum carnival amusement park' },
         { id: 'laptop', title: 'Pro Laptop 16" 3D', subtitle: 'Silver aluminum unibody, purple wave screen, hinge & X-Ray internals', keywords: 'laptop macbook pro 16 apple computer keyboard trackpad cooling fan battery' },
         { id: 'stadium', title: 'Cricket Stadium 3D', subtitle: 'Scalloped white roof, Ring of Fire LEDs, blue seating bowl & 22-yard pitch', keywords: 'cricket stadium dubai ring of fire ground pitch wickets roof arena sports' },
         { id: 'watercycle', title: 'Water Cycle 3D', subtitle: 'Evaporation, condensation, rain cloud, rocky mountains, waterfall & river', keywords: 'water cycle evaporation condensation precipitation collection rain cloud waterfall river mountain sun nature science' },
@@ -13214,15 +13217,12 @@
         { id: 'emwave', title: 'Electromagnetic Wave 3D', subtitle: 'Blue Electric (E) & green Magnetic (B) perpendicular transverse wave', keywords: 'electromagnetic wave em wave light electric field magnetic field orthogonal physics sine' },
         { id: 'faraday', title: 'Magnetic Flux & Bar Magnet 3D', subtitle: 'N-S bar magnet, 24 dipole field loops, green flux beads & yellow + dots', keywords: 'magnetic flux faraday law bar magnet north south pole dipole field lines induction physics' },
         { id: 'galvo', title: 'Moving-Coil Galvanometer 3D', subtitle: 'S-N magnet poles, pivoting copper coil, 30-0-30 scale & red/blue terminals', keywords: 'galvanometer moving coil ammeter current magnet needle scale physics lab' },
-        { id: 'periodic', title: 'Periodic Table 3D', subtitle: '118 color-coded 3D hexagonal element tiles from H to Og', keywords: 'periodic table chemistry elements hexagon hydrogen gold oxygen metals noble gas' },
         { id: 'bankedturn', title: 'Banked Turn Force 3D', subtitle: 'Red car on banked oval curve with Normal (N), Fnet & Weight arrows', keywords: 'banked turn centripetal force normal weight friction car physics curve' },
         { id: 'barmagnet', title: 'Bar Magnet Dipole 3D', subtitle: 'Blue S / red N bar magnet with 8 closed dipole field loops', keywords: 'bar magnet north south pole dipole field lines magnetism physics' },
         { id: 'pulley', title: 'Multi-Pulley System 3D', subtitle: '3 fixed + 2 movable pulleys lifting cargo box with Load & Force arrows', keywords: 'pulley block and tackle mechanical advantage rope force load crane physics' },
         { id: 'paperflower', title: 'Paper Flowers 3D', subtitle: 'Layered pink rose, marigold, violet bloom, leaves & fluttering butterflies', keywords: 'flower rose marigold butterfly paper craft petals bloom art nature' },
         { id: 'dcfan', title: 'DC Cooling Fan 3D', subtitle: '40mm square black frame, 4 mount holes, 7 blades & red/black DC leads', keywords: 'dc fan cooling fan brushless pc fan blades rotor electronics hardware' },
         { id: 'funnel', title: 'Bernoulli Funnel & Ball 3D', subtitle: 'Frosted plastic funnel & orange ping-pong ball — flip upside down!', keywords: 'funnel bernoulli ping pong ball airflow pressure physics upside down blow suction' },
-        { id: 'ceilingfan', title: 'Realistic Ceiling Fan 3D', subtitle: 'Realistic spinning ceiling fan — 4 blades & warm LED dome light', keywords: 'ceiling fan spinning blades glb pbr realistic home appliance light motor poly haven' },
-        { id: 'microscope', title: 'Binocular Microscope 3D', subtitle: 'Binocular compound microscope — eyepieces, objectives & 14 HD slides', keywords: 'microscope biology lab optics lens eyepiece stage glb pbr realistic science' },
         { id: 'electrolysis', title: 'Water Electrolysis Lab 3D', subtitle: '6V battery, knife switch, 2:1 H₂/O₂ tubes, ammeter, rheostat & pop test!', keywords: 'electrolysis water hydrogen oxygen cathode anode chemistry lab battery ammeter rheostat science' }
       ];
 
