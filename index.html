@@ -466,7 +466,24 @@
     #canvas-wrap.rec-open #rec-frame-overlay {
       z-index: 35;
     }
-    #three-canvas { width: 100%; height: 100%; display: block; }
+    #three-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    button { touch-action: manipulation; }
+    #gallery-filters { touch-action: pan-x; }
+    /* Collapsible Control Drawer (Studio Clean Look) */
+    #canvas-wrap.tools-collapsed #porsche-quick-bar,
+    #canvas-wrap.tools-collapsed #lungs-quick-bar,
+    #canvas-wrap.tools-collapsed #heart-quick-bar,
+    #canvas-wrap.tools-collapsed #clock-quick-bar,
+    #canvas-wrap.tools-collapsed #robot-quick-bar,
+    #canvas-wrap.tools-collapsed #kidney-quick-bar,
+    #canvas-wrap.tools-collapsed #brain-quick-bar,
+    #canvas-wrap.tools-collapsed #human-quick-bar,
+    #canvas-wrap.tools-collapsed #electrolysis-quick-bar,
+    #canvas-wrap.tools-collapsed #ceilingfan-quick-bar,
+    #canvas-wrap.tools-collapsed #microscope-quick-bar {
+      display: none !important;
+    }
+    #canvas-wrap.rec-open #btn-tools-toggle { display: none !important; }
     .glass {
       background: rgba(12, 18, 29, 0.78);
       backdrop-filter: blur(12px);
@@ -520,8 +537,286 @@
       }
     })();
   </script>
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&display=swap" />
+  <style id="mf-v12-styles">
+    /* v14.4 Pro Typography & Zero-Jitter Telemetry */
+    #param-val, #yl-temp-top, #yl-ph-top, .mf-mono, .tabular-nums,
+    #scene-legend span, [data-metric], #rating-avg, #like-count {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+      font-variant-numeric: tabular-nums !important;
+    }
+    /* v14.4 First-time Break It Coach-Mark */
+    @keyframes mfCoachPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.72), 0 0 18px rgba(248, 113, 113, 0.35); }
+      50% { box-shadow: 0 0 0 7px rgba(248, 113, 113, 0), 0 0 26px rgba(251, 146, 60, 0.55); }
+    }
+    #btn-break.mf-coach-pulse {
+      position: relative;
+      animation: mfCoachPulse 1.6s ease-in-out infinite;
+      border-color: rgba(248, 113, 113, 0.95) !important;
+    }
+    #mf-coach-tip {
+      position: fixed;
+      z-index: 95;
+      background: linear-gradient(135deg, #ef4444, #ea580c);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      pointer-events: none;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+      animation: mfCoachFloat 1.8s ease-in-out infinite;
+    }
+    @keyframes mfCoachFloat {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -4px); }
+    }
+    /* v14.4 Catalog Card Subtle Hover Glow */
+    #gallery-grid > button:hover, #gallery-grid > div:hover, .gal-card:hover {
+      border-color: rgba(251, 191, 36, 0.55) !important;
+      box-shadow: 0 10px 30px rgba(251, 191, 36, 0.10), 0 0 0 1px rgba(251, 191, 36, 0.25) !important;
+    }
+    /* v14.4 Legal / Trust Modal */
+    #mf-info-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #mf-info-modal-backdrop.open { display: flex; }
+
+    /* v14.4 Tabbed Viewer Panel (Zero Vertical Clutter) */
+    .mf-tab-hidden { display: none !important; }
+    #mf-viewer-tabs .mf-tab-btn.active {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(245, 158, 11, 0.12));
+      border-color: rgba(251, 191, 36, 0.65);
+      color: #fde68a;
+      box-shadow: 0 4px 16px rgba(251, 191, 36, 0.12);
+    }
+    #mf-viewer-tabs::-webkit-scrollbar { display: none; }
+    #viewer-main.mf-tabbed-ready > .mf-tab-expand {
+      grid-template-columns: 1fr !important;
+    }
+    .mf-tab-panel-card.mf-full-span {
+      grid-column: 1 / -1 !important;
+    }
+
+    /* v14.4 Stage 1: Accessibility (Skip link, Focus rings, Reduced motion) */
+    #mf-skip-link {
+      position: fixed;
+      top: -64px;
+      left: 12px;
+      z-index: 200;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: #fbbf24;
+      color: #020617;
+      font-weight: 800;
+      font-size: 12px;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      transition: top 0.15s ease;
+    }
+    #mf-skip-link:focus { top: 12px; outline: 2px solid #fff; outline-offset: 2px; }
+    :focus-visible {
+      outline: 2px solid rgba(251, 191, 36, 0.85) !important;
+      outline-offset: 2px !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* v14.4 Stage 1: Light Theme (html.mf-light) — keeps 3D viewport dark so PBR pops! */
+    html.mf-light body { background: #f1f5f9 !important; color: #0f172a !important; }
+    html.mf-light header { background: #ffffff !important; border-color: #cbd5e1 !important; }
+    html.mf-light header .text-white, html.mf-light #gallery-grid .text-white { color: #0f172a !important; }
+    html.mf-light header .text-slate-300, html.mf-light header .text-slate-400 { color: #475569 !important; }
+    html.mf-light header .glass { background: #f8fafc !important; border-color: #cbd5e1 !important; color: #1e293b !important; }
+    html.mf-light #gallery-grid > button[data-open-demo] {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+    }
+    html.mf-light #gallery-grid .text-slate-400 { color: #475569 !important; }
+    html.mf-light #gallery-filters .gal-cat.glass {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #1e293b !important;
+    }
+    html.mf-light #mf-sort-select {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    html.mf-light #mf-recent-strip {
+      background: rgba(255,255,255,0.9) !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.mf-light #mf-site-footer {
+      background: #e2e8f0 !important;
+      border-color: #cbd5e1 !important;
+      color: #334155 !important;
+    }
+    html.mf-light #mf-site-footer .text-white { color: #0f172a !important; }
+    html.mf-light #mf-site-footer .text-slate-400, html.mf-light #mf-site-footer .text-slate-500 { color: #475569 !important; }
+    html.mf-light #viewer-nav { background: #ffffff !important; border-color: #cbd5e1 !important; }
+    html.mf-light #viewer-main .glass {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    html.mf-light #viewer-main .text-slate-200, html.mf-light #viewer-main .text-slate-300 { color: #334155 !important; }
+    html.mf-light #viewer-main .text-white { color: #0f172a !important; }
+    html.mf-light #mf-info-modal-backdrop > div {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.mf-light #mf-info-modal-title, html.mf-light #mf-info-modal-body strong.text-white { color: #0f172a !important; }
+    html.mf-light #mf-info-modal-body { color: #334155 !important; }
+
+    /* v14.4 Bookmark Pill Active State */
+    .mf-save-btn {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      z-index: 3;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #cbd5e1;
+      transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+    }
+    .mf-save-btn:hover { transform: scale(1.1); color: #fde68a; border-color: rgba(251,191,36,0.7); }
+    .mf-save-btn.saved {
+      background: rgba(251, 191, 36, 0.95);
+      color: #0f172a;
+      border-color: #fbbf24;
+    }
+
+    /* v14.4 Stage 2: Student Progress & Streak Bar */
+    html.mf-light #mf-progress-bar-wrap {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    html.mf-light #mf-progress-bar-wrap .text-slate-300,
+    html.mf-light #mf-progress-bar-wrap .text-slate-400 { color: #475569 !important; }
+    #mf-btn-mark-done.done {
+      background: rgba(16, 185, 129, 0.22) !important;
+      border-color: rgba(52, 211, 153, 0.7) !important;
+      color: #6ee7b7 !important;
+    }
+    .mf-done-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 44px;
+      z-index: 3;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.9);
+      color: #022c22;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    /* v14.4 Stage 3: 5-Step Guided Learning Mode */
+    #mf-guided-card {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.09), rgba(16, 185, 129, 0.06));
+      border: 1px solid rgba(56, 189, 248, 0.30);
+    }
+    html.mf-light #mf-guided-card {
+      background: linear-gradient(135deg, rgba(224, 242, 254, 0.95), rgba(209, 250, 229, 0.85)) !important;
+      border-color: #7dd3fc !important;
+      color: #0f172a !important;
+    }
+    html.mf-light #mf-guided-card .text-slate-200,
+    html.mf-light #mf-guided-card .text-slate-300 { color: #1e293b !important; }
+    .mf-step-dot.active {
+      background: #38bdf8 !important;
+      color: #020617 !important;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    }
+    .mf-step-dot.done {
+      background: rgba(16, 185, 129, 0.25) !important;
+      border-color: rgba(52, 211, 153, 0.7) !important;
+      color: #6ee7b7 !important;
+    }
+
+    /* v14.4 Subject-First Homepage & Interactive AI Tutor */
+    #mf-hero-banner {
+      background: radial-gradient(120% 140% at 15% 10%, rgba(251,191,36,0.16), transparent 55%),
+                  radial-gradient(120% 140% at 88% 85%, rgba(56,189,248,0.15), transparent 55%),
+                  #0b1220;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    html.mf-light #mf-hero-banner {
+      background: radial-gradient(120% 140% at 15% 10%, rgba(251,191,36,0.22), transparent 55%),
+                  radial-gradient(120% 140% at 88% 85%, rgba(56,189,248,0.20), transparent 55%),
+                  #ffffff !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.mf-light #mf-hero-banner .text-white { color: #0f172a !important; }
+    html.mf-light #mf-hero-banner .text-slate-300 { color: #334155 !important; }
+    html.mf-light .mf-subj-card, html.mf-light .mf-feat-card {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    html.mf-light .mf-subj-card .text-white, html.mf-light .mf-feat-card .text-white { color: #0f172a !important; }
+    html.mf-light .mf-subj-card .text-slate-300, html.mf-light .mf-feat-card .text-slate-400 { color: #475569 !important; }
+    .mf-subj-card:hover, .mf-feat-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(251,191,36,0.65) !important;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+    }
+    .mf-tutor-chip.active {
+      background: rgba(167, 139, 250, 0.25) !important;
+      border-color: rgba(196, 181, 253, 0.8) !important;
+      color: #f5f3ff !important;
+    }
+    html.mf-light #mf-tutor-panel {
+      background: #f5f3ff !important;
+      border-color: #c4b5fd !important;
+      color: #1e1b4b !important;
+    }
+    html.mf-light #mf-tutor-response { color: #1e293b !important; }
+
+    /* v14.4 Clean Custom 3D Modal Light Mode */
+    html.mf-light #mf-custom-card { background: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+    html.mf-light #mf-custom-card .text-white { color: #0f172a !important; }
+    html.mf-light #mf-custom-card .text-slate-300, html.mf-light #mf-custom-card .text-slate-400 { color: #475569 !important; }
+    html.mf-light #mf-custom-card input, html.mf-light #mf-custom-card select, html.mf-light #mf-custom-card textarea {
+      background: #f8fafc !important; color: #0f172a !important; border-color: #cbd5e1 !important;
+    }
+    /* removed payment modal styles */
+  </style>
 </head>
 <body class="flex flex-col">
+  <a id="mf-skip-link" href="#gallery-grid">Skip to 3D models</a>
 
   <!-- Top Bar: Dedicated Full-Screen Your Chemistry Lab Entry -->
   <div id="top-chemlab-banner" class="w-full bg-gradient-to-r from-emerald-950 via-teal-900 to-sky-950 border-b border-emerald-400/35 px-3 py-1.5 flex items-center justify-center z-40">
@@ -547,9 +842,16 @@
         <div class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate leading-tight">
           MechFrame <span class="text-amber-400">3D Lab</span>
         </div>
-        <div class="text-[10px] sm:text-xs text-slate-400 truncate leading-tight">Break it in 1 tap. Learn why it works. · 60 Models · v10.3</div>
+        <div class="text-[10px] sm:text-xs text-slate-400 truncate leading-tight">Break it in 1 tap. Learn why it works. · 60 Models · v14.4</div>
       </div>
     </button>
+
+    <nav class="hidden xl:flex items-center gap-1 shrink-0" aria-label="Primary">
+      <button type="button" data-mf-nav="models" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white hover:bg-white/10 transition">3D Models</button>
+      <button type="button" data-mf-nav="chemlab" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-cyan-300 hover:text-cyan-200 hover:bg-cyan-400/10 transition">Chemistry Lab</button>
+      <button type="button" data-mf-nav="microscope" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-amber-300 hover:text-amber-200 hover:bg-amber-400/10 transition">Microscope</button>
+      <button type="button" data-mf-open-custom class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-400/15 border border-emerald-400/35 text-emerald-200 hover:bg-emerald-400/25 transition">🧊 Request Custom 3D</button>
+    </nav>
 
     <div class="flex-1 min-w-[140px] max-w-xl mx-1 sm:mx-4 relative z-40">
       <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white/[0.06] border border-white/15 focus-within:border-amber-400/70 focus-within:bg-white/[0.09] transition shadow-inner">
@@ -561,6 +863,15 @@
     </div>
 
     <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-region-mode" type="button" class="px-2 py-1.5 rounded-lg glass text-[11px] font-semibold text-cyan-200 hover:bg-white/10 flex items-center gap-1 transition" title="Switch India (NCERT / °C) vs Global (AP / °F) mode">
+        <span id="region-flag">🇮🇳</span><span class="hidden sm:inline" id="region-lbl">IN · °C</span>
+      </button>
+      <button id="btn-theme-toggle" type="button" class="px-2 py-1.5 rounded-lg glass text-[11px] font-semibold text-amber-200 hover:bg-white/10 flex items-center gap-1 transition" title="Toggle Light / Dark theme" aria-label="Toggle light or dark theme">
+        <span id="theme-icon">☀️</span>
+      </button>
+      <button id="btn-lite-mode" type="button" class="px-2 py-1.5 rounded-lg glass text-[11px] font-semibold text-slate-200 hover:bg-white/10 flex items-center gap-1 transition" title="Toggle Lite Mode for smoother FPS on budget phones">
+        <span>⚡</span><span class="hidden sm:inline" id="lite-label">Lite</span>
+      </button>
       <button id="btn-sound" type="button" class="px-2.5 py-1.5 rounded-lg glass text-xs font-semibold text-slate-200 hover:bg-white/10 flex items-center gap-1 transition" title="Toggle sound effects">
         <span id="sound-icon">🔇</span>
         <span class="hidden sm:inline" id="sound-label">SFX Off</span>
@@ -570,6 +881,109 @@
 
   <!-- Gallery Home Screen (Sketchfab-style Grid when no ?demo= link) -->
   <section id="gallery-home" class="w-full max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-7 flex-1">
+
+    <!-- v14.4 Clean Subject-First Homepage View -->
+    <div id="mf-subject-home" class="space-y-6 mb-6">
+      <!-- Hero Banner -->
+      <div id="mf-hero-banner" class="rounded-3xl p-5 sm:p-8 shadow-2xl">
+        <div class="max-w-2xl space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-400/15 border border-amber-400/35 text-amber-300">
+            <span>⚡ 60 Free Interactive 3D Models · Zero Login</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+            Break 3D Machines in 1 Tap.<br /><span class="text-amber-400">Learn Why They Work.</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Explore real-time 3D engineering cutaways, physics simulations, human anatomy &amp; a virtual chemistry lab — right inside your browser on phone or desktop.
+          </p>
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button type="button" id="mf-btn-browse-all" class="px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold hover:bg-amber-300 transition shadow-lg">
+              Browse All 60 Models →
+            </button>
+            <button type="button" id="mf-btn-hero-chem" class="px-4 py-2.5 rounded-xl glass border border-cyan-400/40 text-cyan-200 text-xs sm:text-sm font-bold hover:bg-cyan-400/15 transition">
+              🧪 Open Chemistry Lab
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Featured Demos -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm sm:text-base font-extrabold text-white tracking-tight">Featured Interactive Demos</h2>
+          <span class="text-[11px] font-semibold text-slate-400">Most popular starting points</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <button type="button" data-mf-quick-open="train" class="mf-feat-card text-left rounded-2xl p-4 bg-[#0e1524] border border-white/10 transition flex flex-col gap-1.5 cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-2xl">🚆</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/15 border border-amber-400/30 text-amber-300">Mechanical</span>
+            </div>
+            <div class="text-sm font-extrabold text-white mt-1">Train Wheel 3D</div>
+            <div class="text-[11px] text-slate-400">Why trains turn smoothly on curved rails without differential gears.</div>
+          </button>
+          <button type="button" data-mf-quick-open="human" class="mf-feat-card text-left rounded-2xl p-4 bg-[#0e1524] border border-white/10 transition flex flex-col gap-1.5 cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-2xl">🫀</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-400/15 border border-rose-400/30 text-rose-300">Anatomy Atlas</span>
+            </div>
+            <div class="text-sm font-extrabold text-white mt-1">Human Body 3D Atlas</div>
+            <div class="text-[11px] text-slate-400">Explore 283 real anatomical organs from NIH HRA in interactive 3D.</div>
+          </button>
+          <button type="button" data-mf-quick-open="microscope" class="mf-feat-card text-left rounded-2xl p-4 bg-[#0e1524] border border-white/10 transition flex flex-col gap-1.5 cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-2xl">🔬</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-400/15 border border-cyan-400/30 text-cyan-300">Interactive Lab</span>
+            </div>
+            <div class="text-sm font-extrabold text-white mt-1">Binocular Microscope 3D</div>
+            <div class="text-[11px] text-slate-400">Switch objective lenses and view HD real-world specimen slides.</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 Big Visual Subject Cards -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm sm:text-base font-extrabold text-white tracking-tight">Explore by Subject</h2>
+          <span class="text-[11px] font-semibold text-slate-400">Pick a category to browse</span>
+        </div>
+        <div id="mf-subject-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <button type="button" data-mf-subject="mechanical" class="mf-subj-card text-left rounded-2xl p-4 bg-gradient-to-br from-amber-950/60 via-[#0e1524] to-[#0e1524] border border-amber-400/25 transition flex flex-col gap-2 cursor-pointer">
+            <span class="text-3xl">⚙️</span>
+            <div class="text-sm font-extrabold text-white leading-snug">Mechanical Engineering</div>
+            <div class="text-[11px] text-slate-300">Engines, gears, trains, rotors &amp; turbines</div>
+          </button>
+          <button type="button" data-mf-subject="physics" class="mf-subj-card text-left rounded-2xl p-4 bg-gradient-to-br from-indigo-950/70 via-[#0e1524] to-[#0e1524] border border-indigo-400/25 transition flex flex-col gap-2 cursor-pointer">
+            <span class="text-3xl">🪐</span>
+            <div class="text-sm font-extrabold text-white leading-snug">Physics &amp; Space</div>
+            <div class="text-[11px] text-slate-300">Orbits, waves, electricity, optics &amp; chaos</div>
+          </button>
+          <button type="button" data-mf-subject="bio" class="mf-subj-card text-left rounded-2xl p-4 bg-gradient-to-br from-rose-950/65 via-[#0e1524] to-[#0e1524] border border-rose-400/25 transition flex flex-col gap-2 cursor-pointer">
+            <span class="text-3xl">🧬</span>
+            <div class="text-sm font-extrabold text-white leading-snug">Bio &amp; Anatomy</div>
+            <div class="text-[11px] text-slate-300">Human body, organs, DNA &amp; microscope</div>
+          </button>
+          <button type="button" data-mf-subject="chemlab" class="mf-subj-card text-left rounded-2xl p-4 bg-gradient-to-br from-emerald-950/70 via-[#0e1524] to-[#0e1524] border border-emerald-400/30 transition flex flex-col gap-2 cursor-pointer">
+            <span class="text-3xl">🧪</span>
+            <div class="text-sm font-extrabold text-white leading-snug">Virtual Chemistry Lab</div>
+            <div class="text-[11px] text-slate-300">Acids, bases, pH indicators &amp; reactions</div>
+          </button>
+          <button type="button" data-mf-subject="tech" class="mf-subj-card text-left rounded-2xl p-4 bg-gradient-to-br from-cyan-950/65 via-[#0e1524] to-[#0e1524] border border-cyan-400/25 transition flex flex-col gap-2 cursor-pointer">
+            <span class="text-3xl">💡</span>
+            <div class="text-sm font-extrabold text-white leading-snug">Everyday Tech &amp; Architecture</div>
+            <div class="text-[11px] text-slate-300">Airbags, fans, laptops &amp; stadium drains</div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full 60-Model Catalog (opened when picking a subject, searching, or clicking Browse All) -->
+    <div id="mf-catalog-wrap" class="hidden">
+    <div class="mb-3">
+      <button type="button" id="mf-btn-back-subjects" class="px-3 py-1.5 rounded-full text-xs font-extrabold glass border border-amber-400/40 text-amber-300 hover:bg-amber-400/15 transition">
+        ← All Subjects
+      </button>
+    </div>
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
       <div>
         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Interactive <span class="text-amber-400">3D Models</span></h1>
@@ -581,15 +995,53 @@
         <button type="button" data-cat="physics" class="gal-cat px-3 py-1.5 rounded-full text-xs font-bold glass text-slate-300 hover:text-white hover:bg-white/10 transition">Physics &amp; Space</button>
         <button type="button" data-cat="tech" class="gal-cat px-3 py-1.5 rounded-full text-xs font-bold glass text-slate-300 hover:text-white hover:bg-white/10 transition">Everyday Tech</button>
         <button type="button" data-cat="bio" class="gal-cat px-3 py-1.5 rounded-full text-xs font-bold glass text-slate-300 hover:text-white hover:bg-white/10 transition">Bio &amp; Body</button>
+        <button type="button" data-cat="class910" class="gal-cat px-3 py-1.5 rounded-full text-xs font-bold glass text-emerald-300 border border-emerald-400/30 hover:bg-emerald-400/15 transition">Class 9–10</button>
+        <button type="button" data-cat="class1112" class="gal-cat px-3 py-1.5 rounded-full text-xs font-bold glass text-sky-300 border border-sky-400/30 hover:bg-sky-400/15 transition">Class 11–12</button>
+        <button type="button" data-cat="jeeneet" class="gal-cat px-3 py-1.5 rounded-full text-xs font-bold glass text-rose-300 border border-rose-400/30 hover:bg-rose-400/15 transition">JEE / NEET</button>
+        <button type="button" data-cat="saved" id="mf-saved-pill" class="gal-cat px-3 py-1.5 rounded-full text-xs font-bold glass text-amber-300 border border-amber-400/35 hover:bg-amber-400/15 transition">★ Saved (0)</button>
+        <select id="mf-sort-select" aria-label="Sort 3D models" class="ml-auto px-2.5 py-1.5 rounded-full text-xs font-bold bg-[#0f172a] border border-white/15 text-slate-200 outline-none cursor-pointer">
+          <option value="default">Sort: Featured</option>
+          <option value="beginner">Beginner First</option>
+          <option value="likes">Most Liked</option>
+          <option value="rating">Highest Rated</option>
+          <option value="az">A → Z</option>
+        </select>
       </div>
     </div>
+    <div id="mf-progress-bar-wrap" class="mb-3 px-3.5 py-2.5 rounded-2xl glass border border-white/10 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-[200px] flex-1">
+        <div class="flex flex-col gap-1 flex-1 max-w-xs">
+          <div class="flex items-center justify-between text-[11px] font-bold">
+            <span class="text-emerald-300">Progress: <span id="mf-prog-count" class="mf-mono">0 / 60</span></span>
+            <span id="mf-prog-pct" class="text-slate-400 mf-mono">0%</span>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+            <div id="mf-prog-fill" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+        <span id="mf-milestone-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/15 border border-amber-400/35 text-amber-300">Explorer</span>
+      </div>
+      <div class="flex items-center gap-3 text-[11px] font-bold text-slate-300">
+        <span title="Quizzes passed (correct answers)">🧪 <span id="mf-quiz-passed" class="mf-mono text-cyan-300">0</span> Quiz</span>
+        <span title="Daily learning streak">🔥 <span id="mf-streak-val" class="mf-mono text-amber-300">0</span>d Streak</span>
+        <button type="button" id="mf-prog-reset" class="text-[10px] font-semibold text-slate-400 hover:text-rose-300 transition">Reset</button>
+      </div>
+    </div>
+    <div id="mf-recent-strip" class="hidden mb-4 p-3 rounded-2xl glass border border-white/10">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">Recently Viewed</span>
+        <button type="button" id="mf-recent-clear" class="text-[10px] font-semibold text-slate-400 hover:text-white transition">Clear</button>
+      </div>
+      <div id="mf-recent-list" class="flex items-center gap-2 overflow-x-auto pb-0.5" style="touch-action:pan-x;"></div>
+    </div>
     <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div><!-- /#mf-catalog-wrap -->
   </section>
 
   <!-- Experiment Tabs + Live Search Bar -->
   <nav id="viewer-nav" class="hidden relative w-full px-3 sm:px-5 py-2 bg-[#080d16] border-b border-white/5 flex items-center gap-2 z-30">
     <button id="btn-back-gallery" type="button" class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap glass border border-amber-400/40 text-amber-300 hover:bg-amber-400/15 transition shrink-0">
-      ← All Models
+      ← All 60 Models
     </button>
     <span id="nav-current-model" class="px-3 py-1 rounded-full text-xs font-bold text-white bg-white/[0.06] border border-white/10 truncate flex-1 min-w-0 max-w-xs sm:max-w-md">Train Wheel 3D</span>
     <div class="flex items-center gap-1 shrink-0 ml-auto">
@@ -654,6 +1106,10 @@
   <section id="canvas-wrap" class="hidden">
     <canvas id="three-canvas"></canvas>
 
+    <!-- Floating Tools Drawer Toggle (auto-collapsed on mobile for clean studio view!) -->
+    <button id="btn-tools-toggle" type="button" class="absolute top-[50px] left-3 z-30 px-2.5 py-1 rounded-lg glass border border-amber-400/35 text-[10px] font-bold text-amber-200 hover:bg-amber-400/15 transition flex items-center gap-1 shadow">
+      <span>⚙</span><span id="tools-toggle-lbl">Tools</span>
+    </button>
     <!-- Floating Top Left Status Badge -->
     <div id="status-badge" class="absolute top-3 left-3 glass rounded-xl px-3 py-1.5 flex items-center gap-2 max-w-[68%]">
       <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
@@ -668,6 +1124,7 @@
     <!-- Floating Top Right Camera Presets + Mobile Zoom Buttons -->
     <div class="absolute top-3 right-3 flex flex-col sm:flex-row gap-1 items-end sm:items-center">
       <div class="flex gap-1">
+        <button id="btn-tap-inspect" type="button" class="px-2 py-1 rounded-md glass text-[10px] font-semibold text-cyan-200 hover:bg-cyan-400/15 border border-cyan-400/30 transition" title="1-Tap any part to inspect (no 3s hold needed!)">👆 Tap</button>
         <button data-cam="iso" type="button" class="cam-btn px-2 py-1 rounded-md glass text-[10px] font-semibold text-amber-300 hover:bg-white/10">3/4</button>
         <button data-cam="top" type="button" class="cam-btn px-2 py-1 rounded-md glass text-[10px] font-semibold text-slate-200 hover:bg-white/10">Top</button>
         <button data-cam="close" type="button" class="cam-btn px-2 py-1 rounded-md glass text-[10px] font-semibold text-slate-200 hover:bg-white/10">Close</button>
@@ -1066,7 +1523,7 @@
         </div>
         <button id="btn-close-part-info" type="button" class="px-1.5 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold leading-none">✕</button>
       </div>
-      <p id="part-info-work" class="text-[11px] sm:text-xs text-slate-200 leading-relaxed mt-2">Hover on desktop to preview part names, or hold 3s (mobile & desktop) for full details.</p>
+      <p id="part-info-work" class="text-[11px] sm:text-xs text-slate-200 leading-relaxed mt-2">Hover or tap any part to inspect</p>
     </aside>
 
     <!-- 9:16 Shorts / Reel Crop Frame Overlay -->
@@ -1103,7 +1560,7 @@
   <main id="viewer-main" class="hidden w-full max-w-5xl mx-auto px-3 sm:px-5 py-4 space-y-4">
 
     <!-- Feedback: Like, Rate & Share Card -->
-    <div class="glass rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div data-mf-panel="discuss" class="mf-tab-hidden glass rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-3">
         <div>
           <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Like & Rate This Demo</div>
@@ -1131,6 +1588,14 @@
         <button id="btn-share" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/40 text-xs font-bold text-amber-300 hover:bg-amber-400/25 transition">
           📤 Share Link
         </button>
+        <!-- 1-Click Teacher Embed (<iframe>) -->
+        <button id="btn-embed" type="button" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-xs font-bold text-cyan-200 hover:bg-cyan-400/25 transition" title="Copy responsive iframe embed code for blogs, LMS & notes">
+          &lt;/&gt; Embed
+        </button>
+        <!-- Quick Share: WhatsApp / X / Google Classroom -->
+        <button id="btn-share-wa" type="button" class="px-2 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 transition" title="Share on WhatsApp">WA</button>
+        <button id="btn-share-x" type="button" class="px-2 py-1.5 rounded-xl bg-slate-700/60 border border-white/15 text-xs font-bold text-white hover:bg-slate-600/70 transition" title="Share on X">𝕏</button>
+        <button id="btn-share-gc" type="button" class="px-2 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-xs font-bold text-amber-200 hover:bg-amber-500/25 transition" title="Share to Google Classroom">📚</button>
       </div>
     </div>
 
@@ -1155,8 +1620,85 @@
       </div>
     </div>
 
+    <!-- v14.4 Clean 4-Tab Bar (Controls / Learn & Aha! / Quiz / Discuss) -->
+    <div id="mf-viewer-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5" role="tablist" aria-label="Model workspace sections" style="touch-action:pan-x;">
+      <button type="button" role="tab" aria-selected="true" data-mf-tab="controls" class="mf-tab-btn active shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold glass border border-white/15 text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
+        <span>🎛️</span><span>Controls</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-mf-tab="learn" class="mf-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold glass border border-white/15 text-slate-300 hover:bg-white/10 transition flex items-center gap-1.5">
+        <span>💡</span><span>Learn &amp; Aha!</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-mf-tab="quiz" class="mf-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold glass border border-white/15 text-slate-300 hover:bg-white/10 transition flex items-center gap-1.5">
+        <span>🧪</span><span>Quiz</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-mf-tab="discuss" class="mf-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold glass border border-white/15 text-slate-300 hover:bg-white/10 transition flex items-center gap-1.5">
+        <span>💬</span><span>Discuss &amp; Share</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-mf-tab="tutor" class="mf-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold glass border border-violet-400/40 text-violet-300 hover:bg-violet-400/15 transition flex items-center gap-1.5">
+        <span>🤖</span><span>AI Tutor</span>
+      </button>
+      <button type="button" id="mf-guided-toggle" class="shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold glass border border-sky-400/35 text-sky-300 hover:bg-sky-400/15 transition">
+        🧭 Guide
+      </button>
+      <button type="button" id="mf-btn-mark-done" class="ml-auto shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold glass border border-white/15 text-slate-300 hover:border-emerald-400/50 hover:text-emerald-200 transition">
+        ○ Mark Done
+      </button>
+    </div>
+
+    <!-- v14.4 Stage 3: 5-Step Guided Learning Mode Panel -->
+    <div id="mf-guided-card" class="hidden rounded-2xl p-3.5 sm:p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">🧭 Guided Lesson</span>
+          <span id="mf-guided-step-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 border border-sky-400/35 text-sky-200 mf-mono">Step 1 / 5</span>
+        </div>
+        <div class="flex items-center gap-1.5" role="group" aria-label="Lesson steps">
+          <button type="button" data-gstep="0" class="mf-step-dot active w-6 h-6 rounded-full text-[10px] font-extrabold border border-white/20 text-slate-300 transition">1</button>
+          <button type="button" data-gstep="1" class="mf-step-dot w-6 h-6 rounded-full text-[10px] font-extrabold border border-white/20 text-slate-300 transition">2</button>
+          <button type="button" data-gstep="2" class="mf-step-dot w-6 h-6 rounded-full text-[10px] font-extrabold border border-white/20 text-slate-300 transition">3</button>
+          <button type="button" data-gstep="3" class="mf-step-dot w-6 h-6 rounded-full text-[10px] font-extrabold border border-white/20 text-slate-300 transition">4</button>
+          <button type="button" data-gstep="4" class="mf-step-dot w-6 h-6 rounded-full text-[10px] font-extrabold border border-white/20 text-slate-300 transition">5</button>
+          <button type="button" id="mf-guided-close" class="ml-1 text-slate-400 hover:text-white text-xs px-1.5" title="Hide Guided Mode">✕</button>
+        </div>
+      </div>
+      <div>
+        <h4 id="mf-guided-title" class="text-sm font-extrabold text-white">1. Introduction</h4>
+        <p id="mf-guided-body" class="text-xs text-slate-200 leading-relaxed mt-1"></p>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-white/10">
+        <button type="button" id="mf-guided-prev" class="px-3 py-1.5 rounded-lg glass border border-white/15 text-xs font-bold text-slate-200 hover:bg-white/10 disabled:opacity-40 transition">← Prev</button>
+        <button type="button" id="mf-guided-next" class="px-3.5 py-1.5 rounded-lg bg-sky-400 text-slate-950 text-xs font-extrabold hover:bg-sky-300 transition">Next Step →</button>
+      </div>
+    </div>
+
+    <!-- v14.4 Zero-Cost Built-In Interactive AI Tutor (No Paid API) -->
+    <div id="mf-tutor-panel" data-mf-panel="tutor" class="mf-tab-hidden rounded-2xl p-4 bg-[#121026]/90 border border-violet-400/35 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🤖</span>
+          <div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-violet-300">Interactive AI Tutor · Free Built-In</div>
+            <div class="text-[10px] text-slate-400">Triggers live 3D views &amp; reads aloud via browser speech (zero API cost)</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="mf-tutor-lang" class="px-2.5 py-1 rounded-lg glass border border-violet-400/30 text-[11px] font-bold text-violet-200 hover:bg-violet-400/15 transition">🌐 English</button>
+          <button type="button" id="mf-tutor-stop" class="px-2.5 py-1 rounded-lg glass border border-white/15 text-[11px] font-bold text-slate-300 hover:bg-white/10 transition">■ Stop Voice</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-tutor-q="how" class="mf-tutor-chip px-3 py-1.5 rounded-full text-xs font-bold glass border border-violet-400/35 text-violet-200 hover:bg-violet-400/20 transition">⚙️ How does this work?</button>
+        <button type="button" data-tutor-q="break" class="mf-tutor-chip px-3 py-1.5 rounded-full text-xs font-bold glass border border-rose-400/35 text-rose-200 hover:bg-rose-400/20 transition">💥 What happens if I Break It?</button>
+        <button type="button" data-tutor-q="eli12" class="mf-tutor-chip px-3 py-1.5 rounded-full text-xs font-bold glass border border-emerald-400/35 text-emerald-200 hover:bg-emerald-400/20 transition">🧒 Explain simply (ELI12)</button>
+        <button type="button" data-tutor-q="exam" class="mf-tutor-chip px-3 py-1.5 rounded-full text-xs font-bold glass border border-amber-400/35 text-amber-200 hover:bg-amber-400/20 transition">🎓 Exam / Real-world use</button>
+      </div>
+      <div id="mf-tutor-response" class="rounded-xl bg-black/30 border border-white/10 p-3.5 text-xs sm:text-[13px] text-slate-200 leading-relaxed min-h-[58px]">
+        Tap any prompt above — I'll switch the 3D view and explain this model in 2 crisp sentences!
+      </div>
+    </div>
+
     <!-- AI Voice Explainer Card (English & Hindi + SEO Written Notes) -->
-    <div id="ai-explainer-card" class="glass rounded-2xl p-3.5 sm:p-4 border border-cyan-400/20 space-y-2.5">
+    <div id="ai-explainer-card" data-mf-panel="learn" class="mf-tab-hidden glass rounded-2xl p-3.5 sm:p-4 border border-cyan-400/20 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-400/35 flex items-center justify-center text-sm">🔊</span>
@@ -1181,7 +1723,7 @@
     </div>
 
     <!-- Live Comments Box (Firebase Realtime DB) -->
-    <section id="comments-card" class="glass rounded-2xl p-3.5 sm:p-4 border border-white/10 space-y-3">
+    <section id="comments-card" data-mf-panel="discuss" class="mf-tab-hidden glass rounded-2xl p-3.5 sm:p-4 border border-white/10 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400">💬 Comments &amp; Questions</div>
         <span id="comments-count" class="text-[11px] text-slate-400 font-semibold">0 comments</span>
@@ -1200,7 +1742,7 @@
     </section>
 
     <!-- Sliders + Live Telemetry Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+    <div data-mf-panel="controls" class="grid grid-cols-1 md:grid-cols-12 gap-3">
       <!-- Sliders -->
       <div class="md:col-span-7 glass rounded-2xl p-3.5 sm:p-4 space-y-3.5">
         <div>
@@ -1266,15 +1808,15 @@
     </div>
 
     <!-- Why It Works Explanation + 1-Tap Quick Quiz -->
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pb-4">
-      <div class="md:col-span-6 glass rounded-2xl p-3.5 sm:p-4">
+    <div id="mf-aha-quiz-grid" class="grid grid-cols-1 md:grid-cols-12 gap-3 pb-4 mf-tab-hidden">
+      <div data-mf-panel="learn" class="md:col-span-12 glass rounded-2xl p-3.5 sm:p-4 mf-tab-hidden">
         <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-1.5">Aha! Moment</div>
         <p id="aha-text" class="text-xs sm:text-[13px] text-slate-200 leading-relaxed">
           Because both wheels are welded to one solid axle, they spin at the exact same RPM. On a curve, the outer rail is longer. The cone shape shifts the axle slightly outward so the outer wheel rolls on its <strong>bigger</strong> inner edge while the inner wheel rolls on its <strong>smaller</strong> outer edge — zero skidding, zero differential gears!
         </p>
       </div>
 
-      <div class="md:col-span-6 glass rounded-2xl p-3.5 sm:p-4">
+      <div data-mf-panel="quiz" class="md:col-span-12 glass rounded-2xl p-3.5 sm:p-4 mf-tab-hidden">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">Quick Quiz</span>
           <span id="quiz-score" class="text-[11px] font-semibold text-slate-400">Tap an answer</span>
@@ -1805,6 +2347,7 @@
       const wrap = document.getElementById('canvas-wrap');
       const canvas = document.getElementById('three-canvas');
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      window._mfSetLiteMode = (on) => { renderer.setPixelRatio(on ? 1 : Math.min(window.devicePixelRatio || 1, 2)); renderer.shadowMap.enabled = !on; };
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -5280,7 +5823,8 @@
       // ============================================================
       // 3-SECOND PRESS-AND-HOLD PART INSPECTOR (ALL 9 TABS!)
       // ============================================================
-      const HOLD_DURATION_MS = 3000;
+      let HOLD_DURATION_MS = 3000;
+      window._mfSetTapInspect = (on) => { HOLD_DURATION_MS = on ? 140 : 3000; };
       const HOLD_ARC_LEN = 113.1;
       let holdTimerRaf = null;
       let holdStartTs = 0;
@@ -5377,7 +5921,7 @@
             tip.classList.add('hidden');
             return;
           }
-          tip.textContent = label + ' · Hold 3s for details';
+          tip.textContent = label + ' · Tap for details';
           const tx = Math.min(rect.width - 190, Math.max(8, e.clientX - rect.left + 14));
           const ty = Math.max(8, e.clientY - rect.top - 34);
           tip.style.left = tx + 'px';
@@ -16682,8 +17226,19 @@
 
       function openDemoById(id) {
         trackUniqueModelView(id);
+        if (window._mfRecordRecent) window._mfRecordRecent(id);
+        if (window._mfOnModelOpenS2) window._mfOnModelOpenS2(id);
         state.mode = id;
         state.broken = false;
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('demo', id);
+          window.history.replaceState(null, '', u.pathname + u.search);
+          if (typeof SEARCH_DEMOS !== 'undefined') {
+            const _dm = SEARCH_DEMOS.find(d => d.id === id);
+            if (_dm) document.title = `${_dm.title} — Interactive 3D X-Ray & Physics | MechFrame 3D Lab`;
+          }
+        } catch (e) {}
         if (id === 'airbag') state.simTime = 0;
         applyCameraPreset('iso');
         playClickTone(523, 0.08);
@@ -17703,10 +18258,13 @@
           const amp = (state.param / 100) * 0.25 + (state.xray / 100) * 0.45;
           ptTiles.forEach(h => {
             h.position.z = Math.sin(state.simTime * 2.2 + h.userData.phase) * amp;
-            if (state.broken && h.userData.row >= 5) {
-              h.material[0].emissive.setHex(Math.sin(state.simTime * 16 + h.userData.phase) > 0 ? 0xff2200 : 0x000000);
-            } else {
-              h.material[0].emissive.setHex(0x000000);
+            const _ptMat = Array.isArray(h.material) ? h.material[0] : h.material;
+            if (_ptMat && _ptMat.emissive) {
+              if (state.broken && h.userData.row >= 5) {
+                _ptMat.emissive.setHex(Math.sin(state.simTime * 16 + h.userData.phase) > 0 ? 0xff2200 : 0x000000);
+              } else {
+                _ptMat.emissive.setHex(0x000000);
+              }
             }
           });
         }
@@ -18452,10 +19010,31 @@
         const q = (el('search-input') && el('search-input').value || '').trim().toLowerCase();
         const items = SEARCH_DEMOS.filter(d => {
           const meta = GALLERY_META[d.id] || { cat: 'mechanical' };
-          if (galleryCat !== 'all' && meta.cat !== galleryCat) return false;
+          if (galleryCat !== 'all') {
+          const examTags = window._EXAM_TAGS || {};
+          if (galleryCat === 'saved') {
+            const _sv = window._mfGetSaved ? window._mfGetSaved() : [];
+            if (!_sv.includes(d.id)) return false;
+          } else if (galleryCat === 'class910' || galleryCat === 'class1112' || galleryCat === 'jeeneet') {
+            if (!examTags[galleryCat] || !examTags[galleryCat].has(d.id)) return false;
+          } else if (meta.cat !== galleryCat) return false;
+        }
           if (!q) return true;
           return (d.title + ' ' + d.subtitle + ' ' + d.keywords).toLowerCase().includes(q);
         });
+        const _sortMode = (document.getElementById('mf-sort-select') || {}).value || 'default';
+        if (_sortMode === 'az') {
+          items.sort((a, b) => a.title.localeCompare(b.title));
+        } else if (_sortMode === 'likes') {
+          items.sort((a, b) => ((globalStatsCache[b.id] || {}).likes || 0) - ((globalStatsCache[a.id] || {}).likes || 0));
+        } else if (_sortMode === 'rating') {
+          const _r = id => { const s = globalStatsCache[id]; return s && s.ratingCount > 0 ? s.ratingSum / s.ratingCount : 0; };
+          items.sort((a, b) => _r(b.id) - _r(a.id));
+        } else if (_sortMode === 'beginner') {
+          const _etS = window._EXAM_TAGS || {};
+          const _rank = id => (_etS.class910 && _etS.class910.has(id)) ? 0 : ((_etS.jeeneet && _etS.jeeneet.has(id)) ? 2 : 1);
+          items.sort((a, b) => _rank(a.id) - _rank(b.id));
+        }
         if (!items.length) {
           grid.innerHTML = '<div class="col-span-full text-center py-12 text-slate-400 text-sm">No matching 3D model found.</div>';
           return;
@@ -18466,6 +19045,13 @@
           const likes = st ? st.likes : 0;
           const views = st ? (st.views || 0) : 0;
           const avg = st && st.ratingCount > 0 ? (st.ratingSum / st.ratingCount).toFixed(1) : '—';
+          const _et = window._EXAM_TAGS || {};
+          const _isAdv = _et.jeeneet && _et.jeeneet.has(d.id);
+          const _isBeg = !_isAdv && _et.class910 && _et.class910.has(d.id);
+          const _diffLbl = _isAdv ? 'Advanced' : (_isBeg ? 'Beginner' : 'Intermediate');
+          const _diffCls = _isAdv
+            ? 'bg-rose-500/20 border-rose-400/45 text-rose-200'
+            : (_isBeg ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-200' : 'bg-sky-500/20 border-sky-400/45 text-sky-200');
           return `
             <button type="button" data-open-demo="${d.id}" class="group text-left rounded-2xl overflow-hidden bg-[#0e1524] border border-white/10 hover:border-amber-400/60 hover:-translate-y-0.5 transition shadow-lg flex flex-col">
               <div style="position:relative;height:176px;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;" class="bg-gradient-to-br ${meta.bg}">
@@ -18473,6 +19059,9 @@
                   ? `<img src="${thumbCache[d.id]}" alt="${d.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />`
                   : `<div class="flex flex-col items-center gap-1.5 text-slate-300"><span class="text-4xl opacity-90">${meta.icon || '🫀'}</span><span class="text-[10px] font-semibold">${d.id === 'human' ? 'Tap to Load Full 3D' : 'Rendering 3D preview...'}</span></div>`}
                 <span style="position:absolute;top:10px;left:10px;z-index:2;" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-black/65 border border-white/15 text-slate-100">${meta.tag}</span>
+                <span style="position:absolute;top:10px;right:10px;z-index:2;" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border backdrop-blur-sm ${_diffCls}">${_diffLbl}</span>
+                <span role="button" tabindex="0" data-mf-save="${d.id}" title="Save / Bookmark model" aria-label="Save model" class="mf-save-btn ${(window._mfGetSaved && window._mfGetSaved().includes(d.id)) ? 'saved' : ''}">★</span>
+                ${(window._mfIsCompleted && window._mfIsCompleted(d.id)) ? '<span class="mf-done-badge">✓ Done</span>' : ''}
                 <span style="position:absolute;bottom:10px;right:10px;z-index:2;" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-400/95 text-slate-950 opacity-0 group-hover:opacity-100 transition">Open 3D →</span>
               </div>
               <div class="p-3.5 flex-1 flex flex-col justify-between gap-2 w-full">
@@ -19178,7 +19767,7 @@
         <div class="min-w-0">
           <div class="text-sm sm:text-base font-black text-emerald-300 truncate leading-tight flex items-center gap-1.5">
             <span>🧪 Your Chemistry Lab</span>
-            <span class="hidden md:inline-block px-1.5 py-0.5 rounded bg-emerald-400/15 border border-emerald-400/40 text-[9px] font-bold text-emerald-200 tracking-wide">OMNI BENCH v10.3</span>
+            <span class="hidden md:inline-block px-1.5 py-0.5 rounded bg-emerald-400/15 border border-emerald-400/40 text-[9px] font-bold text-emerald-200 tracking-wide">OMNI BENCH v14.4</span>
           </div>
           <div class="text-[10px] text-slate-400 truncate leading-tight">Type ANY Acid, Base, Salt, Metal, Gas or Solid → Appears in its Natural Container!</div>
         </div>
@@ -20543,5 +21132,993 @@
     } catch (e) {}
   })();
   </script>
+
+  <script>
+    (function() {
+      // === 1. Class & Exam Filter Sets (NCERT / JEE / NEET) ===
+      window._EXAM_TAGS = {
+        class910: new Set(['animalcell','human','heart','lungs','brain','kidney','nephron','dna','microscope','electrolysis','chemlab','periodic','watercycle','cradle','motor','transformer','optics','barmagnet','pulley','funnel','solar','sound','anc','microwave','clock','dcfan']),
+        class1112: new Set(['human','heart','lungs','brain','kidney','nephron','dna','electrolysis','chemlab','periodic','faraday','galvo','emwave','helixwave','bankedturn','barmagnet','transformer','motor','optics','nuclear','pendulum','cradle','pulley','hydraulic','engine','funnel','wing','dcfan']),
+        jeeneet: new Set(['human','heart','lungs','brain','kidney','nephron','dna','animalcell','microscope','electrolysis','chemlab','periodic','faraday','galvo','emwave','helixwave','bankedturn','barmagnet','transformer','motor','optics','nuclear','pendulum','cradle','pulley','hydraulic','funnel','wing','coaster'])
+      };
+
+      // === 2. Collapsible Tools Drawer (Auto-collapsed on mobile for clean studio view!) ===
+      const wrapEl = document.getElementById('canvas-wrap');
+      const toolsBtn = document.getElementById('btn-tools-toggle');
+      const toolsLbl = document.getElementById('tools-toggle-lbl');
+      if (wrapEl && toolsBtn) {
+        if (window.innerWidth <= 680) {
+          wrapEl.classList.add('tools-collapsed');
+          if (toolsLbl) toolsLbl.textContent = 'Tools';
+        }
+        toolsBtn.addEventListener('click', () => {
+          const closed = wrapEl.classList.toggle('tools-collapsed');
+          if (toolsLbl) toolsLbl.textContent = closed ? 'Tools' : 'Hide Tools';
+        });
+      }
+
+      // === 3. 1-Tap Inspect Toggle (Mobile-friendly alternative to 3s hold) ===
+      const tapBtn = document.getElementById('btn-tap-inspect');
+      let tapInspectOn = false;
+      if (tapBtn) {
+        tapBtn.addEventListener('click', () => {
+          tapInspectOn = !tapInspectOn;
+          if (window._mfSetTapInspect) window._mfSetTapInspect(tapInspectOn);
+          tapBtn.textContent = tapInspectOn ? '👆 Tap: ON' : '👆 Tap';
+          tapBtn.classList.toggle('bg-cyan-400', tapInspectOn);
+          tapBtn.classList.toggle('text-slate-950', tapInspectOn);
+          tapBtn.classList.toggle('text-cyan-200', !tapInspectOn);
+        });
+      }
+
+      // === 4. Lite Mode Toggle (Low-Data / Budget Phone 60 FPS) ===
+      const liteBtn = document.getElementById('btn-lite-mode');
+      const liteLbl = document.getElementById('lite-label');
+      function applyLiteMode(on) {
+        try {
+          if (window._mfSetLiteMode) window._mfSetLiteMode(on);
+        } catch (e) {}
+        if (liteBtn) {
+          liteBtn.classList.toggle('bg-emerald-500/25', on);
+          liteBtn.classList.toggle('border', on);
+          liteBtn.classList.toggle('border-emerald-400/50', on);
+          liteBtn.classList.toggle('text-emerald-200', on);
+        }
+        if (liteLbl) liteLbl.textContent = on ? 'Lite: ON' : 'Lite';
+        try { localStorage.setItem('mf_lite', on ? '1' : '0'); } catch (e) {}
+      }
+      let isLite = false;
+      try { isLite = localStorage.getItem('mf_lite') === '1'; } catch (e) {}
+      if (isLite) setTimeout(() => applyLiteMode(true), 200);
+      if (liteBtn) liteBtn.addEventListener('click', () => { isLite = !isLite; applyLiteMode(isLite); });
+
+      // === 5. 1-Click Teacher Embed (<iframe>) Button ===
+      const embedBtn = document.getElementById('btn-embed');
+      if (embedBtn) {
+        embedBtn.addEventListener('click', () => {
+          const url = window.location.href.split('#')[0];
+          const code = `<iframe src="${url}" width="100%" height="560" style="border:0;border-radius:12px;" allowfullscreen loading="lazy" title="MechFrame 3D Lab"></iframe>`;
+          const done = () => {
+            const old = embedBtn.innerHTML;
+            embedBtn.innerHTML = '✅ Copied!';
+            setTimeout(() => { embedBtn.innerHTML = old; }, 1800);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(done).catch(() => { window.prompt('Copy embed code:', code); });
+          } else {
+            window.prompt('Copy embed code:', code);
+          }
+        });
+      }
+    })();
+  </script>
+
+
+  <script>
+    (function() {
+      // === Auto-Detect India vs Global Region (Timezone + Manual Override) ===
+      const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })();
+      let savedRegion = null;
+      try { savedRegion = localStorage.getItem('mf_region'); } catch (e) {}
+      let isIndia = savedRegion ? (savedRegion === 'IN') : (tz === 'Asia/Kolkata' || tz === 'Asia/Calcutta');
+      window._MF_IS_INDIA = isIndia;
+
+      const rBtn = document.getElementById('btn-region-mode');
+      const rFlag = document.getElementById('region-flag');
+      const rLbl = document.getElementById('region-lbl');
+
+      function applyRegionMode(ind) {
+        isIndia = !!ind;
+        window._MF_IS_INDIA = isIndia;
+        if (rFlag) rFlag.textContent = isIndia ? '🇮🇳' : '🌍';
+        if (rLbl) rLbl.textContent = isIndia ? 'IN · °C' : 'Global · °F';
+        // Dual Curriculum Filter Pill Labels (India NCERT/JEE vs Global AP/IB)
+        const p910 = document.querySelector('#gallery-filters [data-cat="class910"]');
+        const p1112 = document.querySelector('#gallery-filters [data-cat="class1112"]');
+        const pjn = document.querySelector('#gallery-filters [data-cat="jeeneet"]');
+        if (p910) p910.textContent = isIndia ? 'Class 9–10' : 'Middle School';
+        if (p1112) p1112.textContent = isIndia ? 'Class 11–12' : 'High School / AP';
+        if (pjn) pjn.textContent = isIndia ? 'JEE / NEET' : 'University';
+        try { localStorage.setItem('mf_region', isIndia ? 'IN' : 'GLOBAL'); } catch (e) {}
+      }
+
+      applyRegionMode(isIndia);
+      if (rBtn) rBtn.addEventListener('click', () => applyRegionMode(!isIndia));
+
+      // Live temperature unit display conversion inside Your Chemistry Lab (°C <-> °F)
+      const tempSpan = document.getElementById('yl-temp-top');
+      if (tempSpan && tempSpan.parentElement) {
+        setInterval(() => {
+          if (window._MF_IS_INDIA) return;
+          const raw = parseFloat(tempSpan.textContent);
+          if (!isNaN(raw) && tempSpan.parentElement.innerHTML.includes('°C')) {
+            const fVal = (raw * 9 / 5 + 32).toFixed(1);
+            tempSpan.parentElement.setAttribute('title', `${fVal} °F (US Imperial)`);
+          }
+        }, 1200);
+      }
+
+      // === 1-Tap Social & Google Classroom Sharing ===
+      function currentShareInfo() {
+        const url = window.location.href.split('#')[0];
+        const title = document.title || 'MechFrame 3D Lab — 60 Free Interactive 3D Models';
+        return { url, title };
+      }
+      const waBtn = document.getElementById('btn-share-wa');
+      if (waBtn) waBtn.addEventListener('click', () => {
+        const { url, title } = currentShareInfo();
+        window.open(`https://wa.me/?text=${encodeURIComponent(title + '\n' + url)}`, '_blank', 'noopener');
+      });
+      const xBtn = document.getElementById('btn-share-x');
+      if (xBtn) xBtn.addEventListener('click', () => {
+        const { url, title } = currentShareInfo();
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`, '_blank', 'noopener');
+      });
+      const gcBtn = document.getElementById('btn-share-gc');
+      if (gcBtn) gcBtn.addEventListener('click', () => {
+        const { url, title } = currentShareInfo();
+        window.open(`https://classroom.google.com/share?url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`, '_blank', 'noopener');
+      });
+    })();
+  </script>
+
+
+  <!-- v14.4 Professional Trust, Branding & Legal Footer -->
+  <footer id="mf-site-footer" class="w-full mt-10 border-t border-white/10 bg-[#070b13]/95 text-slate-400 text-xs px-4 sm:px-6 py-7">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+      <div class="space-y-1 max-w-md">
+        <div class="text-sm font-extrabold text-white tracking-tight">MechFrame <span class="text-amber-400">3D Lab</span> <span class="text-[10px] font-semibold text-slate-400 ml-1">v14.4</span></div>
+        <p class="text-[11px] leading-relaxed text-slate-400">Free, browser-based interactive 3D science &amp; engineering simulations. No login required, no paywalls — built for students, teachers &amp; curious minds worldwide.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-semibold">
+        <button type="button" data-mf-modal="about" class="hover:text-amber-300 transition cursor-pointer">About MechFrame</button>
+        <button type="button" data-mf-modal="privacy" class="hover:text-amber-300 transition cursor-pointer">Privacy Policy</button>
+        <button type="button" data-mf-modal="terms" class="hover:text-amber-300 transition cursor-pointer">Terms of Use</button>
+        <button type="button" data-mf-modal="credits" class="hover:text-amber-300 transition cursor-pointer">Credits &amp; Licenses</button>
+        <button type="button" data-mf-open-custom class="text-emerald-300 hover:text-emerald-200 transition cursor-pointer">🧊 Request Custom 3D</button>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto mt-5 pt-4 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500">
+      <span>© 2026 MechFrame 3D Lab · Hosted free on GitHub Pages</span>
+      <span>Anatomy data attributed to NIH Human Reference Atlas (CC BY 4.0) · Built with Three.js (MIT)</span>
+    </div>
+  </footer>
+
+  <!-- v14.4 Info / Legal / Credits Modal -->
+  <div id="mf-info-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mf-info-modal-title">
+    <div class="w-full max-w-lg rounded-2xl bg-[#0d1526] border border-white/15 shadow-2xl overflow-hidden text-slate-200">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-white/[0.03]">
+        <h3 id="mf-info-modal-title" class="text-sm font-extrabold text-white">About MechFrame 3D Lab</h3>
+        <button id="mf-info-modal-close" type="button" class="w-7 h-7 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center text-base leading-none transition" aria-label="Close">✕</button>
+      </div>
+      <div id="mf-info-modal-body" class="px-5 py-4 text-xs leading-relaxed space-y-3 max-h-[70vh] overflow-y-auto text-slate-300"></div>
+    </div>
+  </div>
+
+  <!-- v14.4 Pro EdTech Polish JS: Modals, Quick-Nav, First-Time Coach-Mark, Subtle UI Click SFX -->
+  <script id="mf-v12-js">
+    (function() {
+      // 1. Legal / Trust / Credits Modal Content (real verified facts & attributions only)
+      const MODALS = {
+        about: {
+          title: 'About MechFrame 3D Lab',
+          html: `<p><strong class="text-white">MechFrame 3D Lab</strong> is a free, open-access interactive 3D science and engineering playground featuring <strong class="text-amber-300">60 browser-based 3D models</strong> plus a full-screen <strong class="text-cyan-300">Virtual Chemistry Lab</strong>.</p>
+                 <p>Every model runs directly in your browser with zero installs, zero sign-ups, and zero ads. It is designed for students (Class 9–12, JEE/NEET, Middle/High School, AP/IB &amp; University), educators, and curious makers.</p>
+                 <p>Toggle <strong class="text-cyan-200">🇮🇳 IN · °C</strong> / <strong class="text-cyan-200">🌍 Global · °F</strong> in the header to switch curriculum filter labels and temperature units anytime.</p>`
+        },
+        privacy: {
+          title: 'Privacy Policy',
+          html: `<p><strong class="text-white">No Accounts or Personal Data Collected:</strong> MechFrame 3D Lab does not require login, email, phone number, or payment details.</p>
+                 <p><strong class="text-white">Local Storage:</strong> Your browser stores only harmless UI preferences locally — region mode (<code>mf_region</code>), Lite Mode toggle, and first-time coach-mark status (<code>mf_coach_seen</code>). You can clear these anytime in browser settings.</p>
+                 <p><strong class="text-white">Anonymous Ratings &amp; Likes:</strong> Community likes and star ratings are stored anonymously in Firebase Realtime Database without tracking your identity.</p>`
+        },
+        terms: {
+          title: 'Terms of Use',
+          html: `<p>MechFrame 3D Lab is provided <strong class="text-white">free of charge for educational and personal use</strong>. Teachers and students are welcome to embed or share direct model links in classrooms, presentations, and study groups.</p>
+                 <p>Simulations are educational visualizations and may simplify real-world physics or chemistry for clarity. Do not perform hazardous real-world chemical experiments shown in Break It / Hazard demonstrations.</p>`
+        },
+        credits: {
+          title: 'Credits & Open Licenses',
+          html: `<ul class="list-disc pl-4 space-y-2">
+                   <li><strong class="text-white">NIH Human Reference Atlas (CC BY 4.0):</strong> Male (<code>3DPX-021022</code>) and Female (<code>3DPX-020992</code>) 3D Reference Organ United atlases served from <code>cdn.humanatlas.io</code>.</li>
+                   <li><strong class="text-white">Three.js (MIT License):</strong> WebGL 3D rendering engine powering interactive simulations and PBR shading.</li>
+                   <li><strong class="text-white">Wall Clock 3D Asset:</strong> CC0 Public Domain GLB model.</li>
+                   <li><strong class="text-white">Typography:</strong> JetBrains Mono (SIL OFL) for zero-jitter telemetry readouts.</li>
+                 </ul>`
+        },
+        request: {
+          title: 'Request a Custom 3D Model',
+          html: `<p>Want a specific physics experiment, engineering machine, or anatomy model added to MechFrame 3D Lab?</p>
+                 <p>Open a feature request on our public GitHub repository so other students and teachers can upvote it:</p>
+                 <p><a href="https://github.com/mechframe-lab/mechframe-lab.github.io/issues" target="_blank" rel="noopener" class="inline-block px-3.5 py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold hover:bg-emerald-500/30 transition">Open GitHub Request →</a></p>
+                 <p class="text-[11px] text-slate-400">Tip: Include the topic name, curriculum level (NCERT / JEE / AP / IB), and what "Break It" failure mode you want to see!</p>`
+        }
+      };
+
+      const backdrop = document.getElementById('mf-info-modal-backdrop');
+      const mTitle = document.getElementById('mf-info-modal-title');
+      const mBody = document.getElementById('mf-info-modal-body');
+      const mClose = document.getElementById('mf-info-modal-close');
+
+      function openModal(key) {
+        const d = MODALS[key];
+        if (!d || !backdrop) return;
+        mTitle.textContent = d.title;
+        mBody.innerHTML = d.html;
+        backdrop.classList.add('open');
+      }
+      function closeModal() {
+        if (backdrop) backdrop.classList.remove('open');
+      }
+
+      document.querySelectorAll('[data-mf-modal]').forEach(btn => {
+        btn.addEventListener('click', () => openModal(btn.getAttribute('data-mf-modal')));
+      });
+      if (mClose) mClose.addEventListener('click', closeModal);
+      if (backdrop) backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+      // 2. Header Quick-Nav Actions
+      document.querySelectorAll('[data-mf-nav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-mf-nav');
+          if (target === 'models') {
+            const back = document.getElementById('btn-back-gallery');
+            if (back) back.click();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (target === 'chemlab') {
+            const _cb = document.getElementById('btn-open-your-chemlab'); if (_cb) _cb.click();
+          } else if (target === 'microscope') {
+            const cards = document.querySelectorAll('[data-demo-id="microscope"], [data-id="microscope"]');
+            if (cards.length) { cards[0].click(); }
+            else { const _mc = document.querySelector('[data-open-demo="microscope"]'); if (_mc) _mc.click(); }
+          }
+        });
+      });
+
+      // 3. First-Time Coach-Mark on Break It button (localStorage: mf_coach_seen)
+      function isCoachSeen() {
+        try { return localStorage.getItem('mf_coach_seen') === '1'; } catch (e) { return true; }
+      }
+      function markCoachSeen() {
+        try { localStorage.setItem('mf_coach_seen', '1'); } catch (e) {}
+        const b = document.getElementById('btn-break');
+        if (b) b.classList.remove('mf-coach-pulse');
+        const tip = document.getElementById('mf-coach-tip');
+        if (tip) tip.remove();
+      }
+      function hideCoachTip() {
+        const tip = document.getElementById('mf-coach-tip');
+        if (tip) tip.remove();
+        const b = document.getElementById('btn-break');
+        if (b) b.classList.remove('mf-coach-pulse');
+      }
+      function maybeShowCoach() {
+        if (isCoachSeen()) { hideCoachTip(); return; }
+        const vm = document.getElementById('viewer-main');
+        const vn = document.getElementById('viewer-nav');
+        const b = document.getElementById('btn-break');
+        const viewerOpen = vm && !vm.classList.contains('hidden') && vn && !vn.classList.contains('hidden');
+        if (!viewerOpen || !b || b.offsetParent === null) { hideCoachTip(); return; }
+        const rect = b.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0 || rect.bottom < 0 || rect.top > window.innerHeight) { hideCoachTip(); return; }
+        b.classList.add('mf-coach-pulse');
+        let tip = document.getElementById('mf-coach-tip');
+        if (!tip) {
+          tip = document.createElement('div');
+          tip.id = 'mf-coach-tip';
+          tip.textContent = "Tap 'Break It' to see what fails!";
+          document.body.appendChild(tip);
+        }
+        tip.style.left = Math.max(105, Math.min(window.innerWidth - 105, rect.left + rect.width / 2)) + 'px';
+        tip.style.top = Math.max(8, rect.top - 34) + 'px';
+      }
+      const breakBtn = document.getElementById('btn-break');
+      if (breakBtn) breakBtn.addEventListener('click', markCoachSeen, { once: true });
+      // Reposition/check coach mark periodically while viewer is open (lightweight, stops once seen)
+      const coachTimer = setInterval(() => {
+        if (isCoachSeen()) { clearInterval(coachTimer); return; }
+        maybeShowCoach();
+      }, 900);
+      window.addEventListener('resize', () => { if (!isCoachSeen()) maybeShowCoach(); });
+      window.addEventListener('scroll', () => { if (!isCoachSeen()) maybeShowCoach(); }, { passive: true });
+      const _bgBtn = document.getElementById('btn-back-gallery');
+      if (_bgBtn) _bgBtn.addEventListener('click', hideCoachTip);
+
+      // 4. Subtle Mechanical UI Click Sound (Web Audio API, ONLY when SFX is ON)
+      let mfAudioCtx = null;
+      function sfxIsOn() {
+        const lbl = document.getElementById('sound-label');
+        return lbl && /on/i.test(lbl.textContent || '');
+      }
+      function playUiTick(freq = 640, dur = 0.022, vol = 0.035) {
+        if (!sfxIsOn()) return;
+        try {
+          if (!mfAudioCtx) mfAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (mfAudioCtx.state === 'suspended') mfAudioCtx.resume();
+          const osc = mfAudioCtx.createOscillator();
+          const gain = mfAudioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, mfAudioCtx.currentTime);
+          gain.gain.setValueAtTime(vol, mfAudioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, mfAudioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(mfAudioCtx.destination);
+          osc.start();
+          osc.stop(mfAudioCtx.currentTime + dur);
+        } catch (e) {}
+      }
+      document.addEventListener('click', (e) => {
+        const t = e.target && e.target.closest('button, [data-cat]');
+        if (!t || t.id === 'btn-sound') return;
+        if (t.id === 'btn-break') playUiTick(280, 0.055, 0.055);
+        else if (t.id === 'btn-normal') playUiTick(520, 0.03, 0.035);
+        else playUiTick(720, 0.018, 0.022);
+      }, true);
+
+      // 5. v14.4 Clean 4-Tab Workspace Switcher (Controls / Learn & Aha! / Quiz / Discuss)
+      const tabBar = document.getElementById('mf-viewer-tabs');
+      const ahaQuizGrid = document.getElementById('mf-aha-quiz-grid');
+      function switchViewerTab(tabName) {
+        if (!tabBar) return;
+        tabBar.querySelectorAll('.mf-tab-btn').forEach(btn => {
+          const active = btn.getAttribute('data-mf-tab') === tabName;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('#viewer-main [data-mf-panel]').forEach(el => {
+          const show = el.getAttribute('data-mf-panel') === tabName;
+          el.classList.toggle('mf-tab-hidden', !show);
+        });
+        if (ahaQuizGrid) {
+          ahaQuizGrid.classList.toggle('mf-tab-hidden', !(tabName === 'learn' || tabName === 'quiz'));
+        }
+      }
+      if (tabBar) {
+        tabBar.querySelectorAll('.mf-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchViewerTab(btn.getAttribute('data-mf-tab')));
+        });
+        switchViewerTab('controls');
+      }
+    })();
+  </script>
+
+
+  <!-- v14.4 Stage 1 JS: Light/Dark Theme, Save/Bookmark, Recently Viewed, Sort -->
+  <script id="mf-v13-stage1-js">
+    (function() {
+      // --- Light / Dark Theme Toggle (mf_theme) ---
+      const themeBtn = document.getElementById('btn-theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      function applyTheme(mode) {
+        const isLight = mode === 'light';
+        document.documentElement.classList.toggle('mf-light', isLight);
+        if (themeIcon) themeIcon.textContent = isLight ? '🌙' : '☀️';
+        try { localStorage.setItem('mf_theme', isLight ? 'light' : 'dark'); } catch (e) {}
+      }
+      let savedTheme = 'dark';
+      try { savedTheme = localStorage.getItem('mf_theme') || 'dark'; } catch (e) {}
+      applyTheme(savedTheme);
+      if (themeBtn) themeBtn.addEventListener('click', () => {
+        applyTheme(document.documentElement.classList.contains('mf-light') ? 'dark' : 'light');
+      });
+
+      // --- Save / Bookmark Models (mf_saved) ---
+      function getSaved() {
+        try { const arr = JSON.parse(localStorage.getItem('mf_saved') || '[]'); return Array.isArray(arr) ? arr : []; }
+        catch (e) { return []; }
+      }
+      function setSaved(arr) {
+        try { localStorage.setItem('mf_saved', JSON.stringify(arr)); } catch (e) {}
+        updateSavedPill();
+      }
+      function updateSavedPill() {
+        const pill = document.getElementById('mf-saved-pill');
+        if (pill) pill.textContent = `★ Saved (${getSaved().length})`;
+      }
+      window._mfGetSaved = getSaved;
+      updateSavedPill();
+
+      // Intercept ★ bookmark clicks BEFORE card opens the 3D model
+      document.addEventListener('click', (e) => {
+        const saveEl = e.target && e.target.closest('[data-mf-save]');
+        if (!saveEl) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const id = saveEl.getAttribute('data-mf-save');
+        let arr = getSaved();
+        if (arr.includes(id)) {
+          arr = arr.filter(x => x !== id);
+          saveEl.classList.remove('saved');
+        } else {
+          arr.unshift(id);
+          saveEl.classList.add('saved');
+        }
+        setSaved(arr);
+      }, true);
+
+      // Keyboard Enter/Space support for ★ bookmark span
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const saveEl = e.target && e.target.closest && e.target.closest('[data-mf-save]');
+        if (!saveEl) return;
+        e.preventDefault();
+        e.stopPropagation();
+        saveEl.click();
+      }, true);
+
+      // --- Recently Viewed Models (mf_recent, max 6) ---
+      function getRecent() {
+        try { const arr = JSON.parse(localStorage.getItem('mf_recent') || '[]'); return Array.isArray(arr) ? arr : []; }
+        catch (e) { return []; }
+      }
+      function renderRecent() {
+        const strip = document.getElementById('mf-recent-strip');
+        const list = document.getElementById('mf-recent-list');
+        if (!strip || !list) return;
+        const ids = getRecent();
+        if (!ids.length) { strip.classList.add('hidden'); return; }
+        strip.classList.remove('hidden');
+        list.innerHTML = ids.map(id => {
+          const card = document.querySelector(`[data-open-demo="${id}"]`);
+          const label = card ? (card.querySelector('.text-sm')?.textContent || id) : id;
+          return `<button type="button" data-mf-recent-open="${id}" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold glass border border-amber-400/25 text-slate-200 hover:border-amber-400/70 hover:text-amber-200 transition">${label}</button>`;
+        }).join('');
+      }
+      window._mfRecordRecent = function(id) {
+        if (!id) return;
+        let arr = getRecent().filter(x => x !== id);
+        arr.unshift(id);
+        arr = arr.slice(0, 6);
+        try { localStorage.setItem('mf_recent', JSON.stringify(arr)); } catch (e) {}
+        renderRecent();
+      };
+      document.addEventListener('click', (e) => {
+        const rb = e.target && e.target.closest('[data-mf-recent-open]');
+        if (!rb) return;
+        const id = rb.getAttribute('data-mf-recent-open');
+        const card = document.querySelector(`[data-open-demo="${id}"]`);
+        if (card) card.click();
+        else { const _dc = document.querySelector(`[data-open-demo="${id}"]`); if (_dc) _dc.click(); }
+      });
+      const clrBtn = document.getElementById('mf-recent-clear');
+      if (clrBtn) clrBtn.addEventListener('click', () => {
+        try { localStorage.removeItem('mf_recent'); } catch (e) {}
+        renderRecent();
+      });
+      setTimeout(renderRecent, 400);
+
+      // --- Sort Dropdown triggers existing gallery filter re-render ---
+      const sortSel = document.getElementById('mf-sort-select');
+      if (sortSel) sortSel.addEventListener('change', () => {
+        const activeCat = document.querySelector('#gallery-filters .gal-cat.bg-amber-400') || document.querySelector('#gallery-filters [data-cat="all"]');
+        if (activeCat) activeCat.click();
+      });
+    })();
+  </script>
+
+
+  <!-- v14.4 Stage 2 JS: Completed Models, Quiz Score History & Daily Streak -->
+  <script id="mf-v131-stage2-js">
+    (function() {
+      const K_DONE = 'mf_completed';
+      const K_QUIZ = 'mf_quiz_scores';
+      const K_STREAK = 'mf_streak';
+      let currentModelId = null;
+
+      function readJSON(k, fb) {
+        try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v === null ? fb : v; }
+        catch (e) { return fb; }
+      }
+      function writeJSON(k, v) {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+      }
+
+      function todayKey() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function yesterdayKey() {
+        const d = new Date(Date.now() - 86400000);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function bumpStreak() {
+        const st = readJSON(K_STREAK, { count: 0, lastDay: '' });
+        const td = todayKey();
+        if (st.lastDay === td) return st.count;
+        st.count = (st.lastDay === yesterdayKey()) ? (st.count + 1) : 1;
+        st.lastDay = td;
+        writeJSON(K_STREAK, st);
+        return st.count;
+      }
+
+      function getCompleted() {
+        const a = readJSON(K_DONE, []);
+        return Array.isArray(a) ? a : [];
+      }
+      window._mfIsCompleted = function(id) {
+        return getCompleted().includes(id);
+      };
+      function getQuizMap() {
+        const m = readJSON(K_QUIZ, {});
+        return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+      }
+
+      function milestoneFor(n) {
+        if (n >= 60) return 'Grand Scientist';
+        if (n >= 30) return 'Master Engineer';
+        if (n >= 15) return 'MechFrame Scholar';
+        if (n >= 5)  return 'Lab Apprentice';
+        if (n >= 1)  return 'Curious Explorer';
+        return 'New Explorer';
+      }
+
+      function renderProgressUI() {
+        const done = getCompleted();
+        const cnt = done.length;
+        const pct = Math.min(100, Math.round((cnt / 60) * 100));
+        const qm = getQuizMap();
+        const qPassed = Object.values(qm).filter(v => v === true).length;
+        const st = readJSON(K_STREAK, { count: 0, lastDay: '' });
+
+        const cEl = document.getElementById('mf-prog-count');
+        const pEl = document.getElementById('mf-prog-pct');
+        const fEl = document.getElementById('mf-prog-fill');
+        const mEl = document.getElementById('mf-milestone-badge');
+        const qEl = document.getElementById('mf-quiz-passed');
+        const sEl = document.getElementById('mf-streak-val');
+
+        if (cEl) cEl.textContent = `${cnt} / 60`;
+        if (pEl) pEl.textContent = `${pct}%`;
+        if (fEl) fEl.style.width = `${pct}%`;
+        if (mEl) mEl.textContent = milestoneFor(cnt);
+        if (qEl) qEl.textContent = String(qPassed);
+        if (sEl) sEl.textContent = String(st.count || 0);
+
+        const doneBtn = document.getElementById('mf-btn-mark-done');
+        if (doneBtn && currentModelId) {
+          const isD = done.includes(currentModelId);
+          doneBtn.classList.toggle('done', isD);
+          doneBtn.textContent = isD ? '✓ Completed' : '○ Mark Done';
+        }
+      }
+
+      window._mfOnModelOpenS2 = function(id) {
+        currentModelId = id;
+        bumpStreak();
+        renderProgressUI();
+      };
+
+      // Toggle Completed button in viewer
+      const markBtn = document.getElementById('mf-btn-mark-done');
+      if (markBtn) markBtn.addEventListener('click', () => {
+        if (!currentModelId) return;
+        let arr = getCompleted();
+        if (arr.includes(currentModelId)) arr = arr.filter(x => x !== currentModelId);
+        else { arr.push(currentModelId); bumpStreak(); }
+        writeJSON(K_DONE, arr);
+        renderProgressUI();
+      });
+
+      // Track Quiz Score History automatically from button emerald/red class
+      document.addEventListener('click', (e) => {
+        const qb = e.target && e.target.closest('#quiz-opt-a, #quiz-opt-b');
+        if (!qb || !currentModelId) return;
+        setTimeout(() => {
+          const isCorrect = qb.className.includes('bg-emerald-500/25');
+          const isWrong = qb.className.includes('bg-red-500/25');
+          if (!isCorrect && !isWrong) return;
+          const qm = getQuizMap();
+          if (isCorrect) {
+            qm[currentModelId] = true;
+            const _d = getCompleted();
+            if (!_d.includes(currentModelId)) { _d.push(currentModelId); writeJSON(K_DONE, _d); }
+            bumpStreak();
+          } else if (qm[currentModelId] !== true) {
+            qm[currentModelId] = false;
+          }
+          writeJSON(K_QUIZ, qm);
+          renderProgressUI();
+        }, 70);
+      });
+
+      // Reset Progress button
+      const rstBtn = document.getElementById('mf-prog-reset');
+      if (rstBtn) rstBtn.addEventListener('click', () => {
+        if (!confirm('Reset your local progress, quiz scores, and streak?')) return;
+        try {
+          localStorage.removeItem(K_DONE);
+          localStorage.removeItem(K_QUIZ);
+          localStorage.removeItem(K_STREAK);
+        } catch (e) {}
+        renderProgressUI();
+      });
+
+      // Check initial URL ?demo= id if loaded directly
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const initId = params.get('demo');
+        if (initId) currentModelId = initId;
+      } catch (e) {}
+
+      renderProgressUI();
+    })();
+  </script>
+
+
+  <!-- v14.4 Stage 3 JS: 5-Step Guided Learning Mode -->
+  <script id="mf-v132-stage3-js">
+    (function() {
+      const toggleBtn = document.getElementById('mf-guided-toggle');
+      const card = document.getElementById('mf-guided-card');
+      const closeBtn = document.getElementById('mf-guided-close');
+      const prevBtn = document.getElementById('mf-guided-prev');
+      const nextBtn = document.getElementById('mf-guided-next');
+      const badge = document.getElementById('mf-guided-step-badge');
+      const titleEl = document.getElementById('mf-guided-title');
+      const bodyEl = document.getElementById('mf-guided-body');
+      let step = 0;
+
+      function clickTab(tabName) {
+        const b = document.querySelector(`#mf-viewer-tabs [data-mf-tab="${tabName}"]`);
+        if (b) b.click();
+      }
+
+      function liveTitle() {
+        const el = document.getElementById('exp-title');
+        return (el && el.textContent.trim()) ? el.textContent.trim() : 'this 3D model';
+      }
+      function liveAha() {
+        const el = document.getElementById('aha-text');
+        return (el && el.textContent.trim()) ? el.textContent.trim() : 'Open the Learn & Aha! tab to read the scientific principle behind this model.';
+      }
+      function liveQuizQ() {
+        const el = document.getElementById('quiz-question');
+        return (el && el.textContent.trim()) ? el.textContent.trim() : 'Test your understanding with the Quick Quiz below!';
+      }
+
+      function renderStep(idx) {
+        step = Math.max(0, Math.min(4, idx));
+        const t = liveTitle();
+        const steps = [
+          {
+            tab: 'controls',
+            title: '1. Introduction',
+            body: `You are exploring ${t}. Drag to rotate 360°, scroll or pinch to zoom in, and inspect how the structure is built before changing any controls.`
+          },
+          {
+            tab: 'controls',
+            title: '2. Key Parts & Inspection',
+            body: `Hover or tap any part on the 3D model (enable 👆 Tap in the top viewer bar on mobile) to read each component's role. Use X-Ray or Wireframe inside ⚙ Tools to see hidden internal layers.`
+          },
+          {
+            tab: 'controls',
+            title: '3. Working Mechanism & Failure',
+            body: `Adjust the live sliders in Controls to observe real-time behavior, then tap 💥 Break It above to compare the normal design against a failure condition.`
+          },
+          {
+            tab: 'learn',
+            title: '4. Scientific Principle (Aha! Moment)',
+            body: liveAha()
+          },
+          {
+            tab: 'quiz',
+            title: '5. Quick Knowledge Check',
+            body: `${liveQuizQ()} — Pick an answer below, then click "Complete Lesson" to record your progress!`
+          }
+        ];
+        const s = steps[step];
+        clickTab(s.tab);
+        if (badge) badge.textContent = `Step ${step + 1} / 5`;
+        if (titleEl) titleEl.textContent = s.title;
+        if (bodyEl) bodyEl.textContent = s.body;
+        if (prevBtn) prevBtn.disabled = (step === 0);
+        if (nextBtn) nextBtn.textContent = (step === 4) ? '✓ Complete Lesson' : 'Next Step →';
+        card.querySelectorAll('.mf-step-dot').forEach((d, i) => {
+          d.classList.toggle('active', i === step);
+          d.classList.toggle('done', i < step);
+        });
+      }
+
+      if (toggleBtn && card) {
+        toggleBtn.addEventListener('click', () => {
+          const willOpen = card.classList.contains('hidden');
+          card.classList.toggle('hidden', !willOpen);
+          if (willOpen) renderStep(0);
+        });
+      }
+      if (closeBtn && card) closeBtn.addEventListener('click', () => card.classList.add('hidden'));
+      if (prevBtn) prevBtn.addEventListener('click', () => renderStep(step - 1));
+      if (nextBtn) nextBtn.addEventListener('click', () => {
+        if (step < 4) { renderStep(step + 1); }
+        else {
+          const doneBtn = document.getElementById('mf-btn-mark-done');
+          if (doneBtn && !doneBtn.classList.contains('done')) doneBtn.click();
+          card.classList.add('hidden');
+        }
+      });
+      if (card) {
+        card.querySelectorAll('.mf-step-dot').forEach(dot => {
+          dot.addEventListener('click', () => renderStep(parseInt(dot.getAttribute('data-gstep') || '0', 10)));
+        });
+      }
+    })();
+  </script>
+
+
+  <!-- v14.4 JS: Subject-First Homepage & Zero-Cost Interactive AI Tutor -->
+  <script id="mf-v14-js">
+    (function() {
+      // --- Part A: Subject-First Homepage Toggle ---
+      const subjHome = document.getElementById('mf-subject-home');
+      const catWrap = document.getElementById('mf-catalog-wrap');
+      const browseAllBtn = document.getElementById('mf-btn-browse-all');
+      const heroChemBtn = document.getElementById('mf-btn-hero-chem');
+      const backSubjBtn = document.getElementById('mf-btn-back-subjects');
+
+      function showCatalog(cat) {
+        try {
+          if (subjHome) subjHome.classList.add('hidden');
+          if (catWrap) catWrap.classList.remove('hidden');
+          const pill = document.querySelector(`#gallery-filters [data-cat="${cat || 'all'}"]`) || document.querySelector('#gallery-filters [data-cat="all"]');
+          if (pill) pill.click();
+          if (catWrap) catWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (e) {}
+      }
+      function showSubjects() {
+        try {
+          if (catWrap) catWrap.classList.add('hidden');
+          if (subjHome) subjHome.classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (e) {}
+      }
+
+      if (browseAllBtn) browseAllBtn.addEventListener('click', () => showCatalog('all'));
+      if (backSubjBtn) backSubjBtn.addEventListener('click', showSubjects);
+      if (heroChemBtn) heroChemBtn.addEventListener('click', () => {
+        try { const _cb = document.getElementById('btn-open-your-chemlab'); if (_cb) _cb.click(); } catch (e) {}
+      });
+
+      document.querySelectorAll('[data-mf-subject]').forEach(card => {
+        card.addEventListener('click', () => {
+          const s = card.getAttribute('data-mf-subject');
+          if (s === 'chemlab') {
+            try { const _cb = document.getElementById('btn-open-your-chemlab'); if (_cb) _cb.click(); } catch (e) {}
+          } else {
+            showCatalog(s);
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-mf-quick-open]').forEach(card => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-mf-quick-open');
+          try {
+            const real = document.querySelector(`[data-open-demo="${id}"]`);
+            if (real) real.click();
+            else { const _dc = document.querySelector(`[data-open-demo="${id}"]`); if (_dc) _dc.click(); }
+          } catch (e) {}
+        });
+      });
+
+      // Automatically reveal catalog if user types in header search bar
+      const sInput = document.getElementById('search-input');
+      if (sInput) sInput.addEventListener('input', () => {
+        if ((sInput.value || '').trim().length > 0 && catWrap && catWrap.classList.contains('hidden')) {
+          if (subjHome) subjHome.classList.add('hidden');
+          catWrap.classList.remove('hidden');
+        }
+      });
+
+      // --- Part B: Zero-Cost Built-In Interactive AI Tutor ---
+      let tutorLang = (window._MF_IS_INDIA ? 'hi' : 'en');
+      const langBtn = document.getElementById('mf-tutor-lang');
+      const stopBtn = document.getElementById('mf-tutor-stop');
+      const respBox = document.getElementById('mf-tutor-response');
+
+      function updateLangBtn() {
+        if (langBtn) langBtn.textContent = tutorLang === 'hi' ? '🇮🇳 हिन्दी' : '🌐 English';
+      }
+      updateLangBtn();
+
+      function stopVoice() {
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      function speakText(text) {
+        try {
+          if (!window.speechSynthesis) return;
+          stopVoice();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = tutorLang === 'hi' ? 'hi-IN' : 'en-US';
+          u.rate = 0.98;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      if (langBtn) langBtn.addEventListener('click', () => {
+        tutorLang = tutorLang === 'hi' ? 'en' : 'hi';
+        updateLangBtn();
+      });
+      if (stopBtn) stopBtn.addEventListener('click', stopVoice);
+
+      function getText(id, fb) {
+        try {
+          const el = document.getElementById(id);
+          return (el && el.textContent.trim()) ? el.textContent.trim() : fb;
+        } catch (e) { return fb; }
+      }
+
+      document.querySelectorAll('[data-tutor-q]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          try {
+            document.querySelectorAll('.mf-tutor-chip').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            const kind = btn.getAttribute('data-tutor-q');
+            const title = getText('exp-title', 'this 3D model');
+            const aha = getText('aha-text', 'Watch how the geometry and moving parts work together to transfer energy cleanly.');
+            const isHi = tutorLang === 'hi';
+            let msg = '';
+
+            if (kind === 'how') {
+              const xSlider = document.getElementById('xray-slider') || document.querySelector('input[id*="xray"]');
+              if (xSlider) { xSlider.value = '55'; xSlider.dispatchEvent(new Event('input', { bubbles: true })); }
+              msg = isHi
+                ? `${title} ke andar dekho — maine X-Ray view halkasa on kiya hai. ${aha}`
+                : `Here's how ${title} works with X-Ray opened slightly so you can see inside. ${aha}`;
+            } else if (kind === 'break') {
+              const brk = document.getElementById('btn-break');
+              if (brk) brk.click();
+              msg = isHi
+                ? `Maine ${title} par Break It chala diya hai! Normal design ke muqable dekho ki load, alignment ya friction bigadne par system kaise fail hota hai.`
+                : `I triggered Break It on ${title} so you can compare failure directly against normal design. Notice how removing the key engineering safeguard causes instability or loss of control.`;
+            } else if (kind === 'eli12') {
+              const nrm = document.getElementById('btn-normal');
+              if (nrm) nrm.click();
+              msg = isHi
+                ? `Simple bhasha mein: ${title} ko smart design isliye banaya gaya hai taaki kaam kam mehnat aur zyada safety ke saath ho. ${aha}`
+                : `In simple terms, ${title} uses smart geometry and physics to do its job safely and smoothly. ${aha}`;
+            } else if (kind === 'exam') {
+              const regionTxt = window._MF_IS_INDIA ? 'NCERT / Class 9–12 / JEE & NEET' : 'Middle School / High School AP / IB & University';
+              msg = isHi
+                ? `Exam & real-world angle (${regionTxt}): ${title} real machines aur labs mein direct use hota hai. Question solve karte waqt cause-and-effect aur normal vs broken state yaad rakho.`
+                : `For ${regionTxt} & real-world engineering, ${title} illustrates core cause-and-effect design principles. Try answering the Quick Quiz tab right after exploring Break It to lock the concept in.`;
+            }
+
+            if (respBox) respBox.textContent = msg;
+            speakText(msg);
+          } catch (e) {}
+        });
+      });
+
+      // Stop speech when leaving model back to gallery
+      const bg = document.getElementById('btn-back-gallery');
+      if (bg) bg.addEventListener('click', stopVoice);
+    })();
+  </script>
+
+
+  <!-- v14.4 Clean Custom 3D Model Request Modal (No Payment Gateways) -->
+  <div id="mf-custom-backdrop" role="dialog" aria-modal="true" aria-labelledby="mf-custom-title" style="position:fixed;inset:0;z-index:130;background:rgba(2,6,23,0.80);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:16px;">
+    <div id="mf-custom-card" class="w-full max-w-md rounded-2xl bg-[#0d1526] border border-white/15 shadow-2xl overflow-hidden text-slate-200">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-white/[0.03]">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🧊</span>
+          <h3 id="mf-custom-title" class="text-sm font-extrabold text-white">Request a Custom 3D Model</h3>
+        </div>
+        <button id="mf-custom-close" type="button" class="w-7 h-7 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center text-base leading-none transition" aria-label="Close">✕</button>
+      </div>
+
+      <form id="mf-custom-form" class="p-5 space-y-3.5 text-xs">
+        <p class="text-[11px] text-slate-400 leading-relaxed">Tell us which science concept, machine, or anatomy model you want built in interactive 3D.</p>
+        <div>
+          <label for="mf-req-topic" class="block font-bold text-slate-300 mb-1">Topic / Model Name</label>
+          <input id="mf-req-topic" type="text" required placeholder="e.g. Hydraulic Brake 3D, Solar Inverter, Nephron..." class="w-full px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-white placeholder-slate-500 outline-none focus:border-emerald-400/70" />
+        </div>
+        <div>
+          <label for="mf-req-usecase" class="block font-bold text-slate-300 mb-1">Use Case</label>
+          <select id="mf-req-usecase" class="w-full px-3 py-2 rounded-xl bg-[#0f172a] border border-white/15 text-white outline-none focus:border-emerald-400/70">
+            <option value="School / Classroom">School / Classroom Teaching</option>
+            <option value="Student / Self-Study">Student / Self-Study &amp; Exam Prep</option>
+            <option value="YouTube / Content">YouTube Shorts / Educational Content</option>
+            <option value="University / Engineering">University / Engineering Project</option>
+          </select>
+        </div>
+        <div>
+          <label for="mf-req-details" class="block font-bold text-slate-300 mb-1">Details (Parts, Break It mode, etc.)</label>
+          <textarea id="mf-req-details" rows="3" placeholder="What should move, open in X-Ray, or fail when clicking Break It?" class="w-full px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-white placeholder-slate-500 outline-none focus:border-emerald-400/70 resize-none"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" id="mf-req-whatsapp" class="px-3 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 font-extrabold hover:bg-emerald-500/30 transition">
+            💬 Send via WhatsApp
+          </button>
+          <button type="button" id="mf-req-email" class="px-3 py-2.5 rounded-xl bg-sky-500/20 border border-sky-400/45 text-sky-200 font-extrabold hover:bg-sky-500/30 transition">
+            ✉️ Send via Email
+          </button>
+        </div>
+        <p id="mf-req-status" class="hidden text-[11px] text-emerald-300 font-semibold text-center"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- v14.4 Custom 3D Request Modal Logic -->
+  <script id="mf-v142-custom-js">
+    (function() {
+      const backdrop = document.getElementById('mf-custom-backdrop');
+      const closeBtn = document.getElementById('mf-custom-close');
+      const topicEl = document.getElementById('mf-req-topic');
+      const useEl = document.getElementById('mf-req-usecase');
+      const detEl = document.getElementById('mf-req-details');
+      const waBtn = document.getElementById('mf-req-whatsapp');
+      const mailBtn = document.getElementById('mf-req-email');
+      const statusEl = document.getElementById('mf-req-status');
+
+      function openCustom() {
+        if (backdrop) backdrop.style.display = 'flex';
+        if (statusEl) statusEl.classList.add('hidden');
+      }
+      function closeCustom() {
+        if (backdrop) backdrop.style.display = 'none';
+      }
+      function buildMessage() {
+        const topic = (topicEl && topicEl.value.trim()) || '';
+        if (!topic) {
+          if (statusEl) {
+            statusEl.textContent = 'Please enter a Topic / Model Name first.';
+            statusEl.classList.remove('hidden');
+          }
+          if (topicEl) topicEl.focus();
+          return null;
+        }
+        const useCase = (useEl && useEl.value) || 'General';
+        const details = (detEl && detEl.value.trim()) || 'No extra details specified.';
+        return {
+          topic,
+          text: `Custom 3D Model Request — MechFrame 3D Lab
+Topic: ${topic}
+Use Case: ${useCase}
+Details: ${details}`
+        };
+      }
+
+      document.querySelectorAll('[data-mf-open-custom]').forEach(b => b.addEventListener('click', openCustom));
+      if (closeBtn) closeBtn.addEventListener('click', closeCustom);
+      if (backdrop) backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeCustom(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCustom(); });
+
+      if (waBtn) waBtn.addEventListener('click', () => {
+        const m = buildMessage();
+        if (!m) return;
+        window.open('https://wa.me/?text=' + encodeURIComponent(m.text), '_blank', 'noopener');
+      });
+      if (mailBtn) mailBtn.addEventListener('click', () => {
+        const m = buildMessage();
+        if (!m) return;
+        const subject = encodeURIComponent('Custom 3D Model Request: ' + m.topic);
+        const body = encodeURIComponent(m.text);
+        window.open(`mailto:?subject=${subject}&body=${body}`, '_blank', 'noopener');
+      });
+    })();
+  </script>
+
 </body>
 </html>
