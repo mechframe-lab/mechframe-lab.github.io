@@ -432,6 +432,13 @@
     #canvas-wrap:active { cursor: grabbing; }
     @media (max-width: 640px) {
       #canvas-wrap { height: 58vh; min-height: 360px; max-height: 560px; }
+      #porsche-quick-bar, #lungs-quick-bar, #heart-quick-bar, #clock-quick-bar, #robot-quick-bar, #kidney-quick-bar, #brain-quick-bar {
+        transform: scale(0.84);
+        transform-origin: top left;
+        max-width: 175px;
+      }
+      #scene-legend { display: none !important; }
+      #status-badge { padding: 4px 8px !important; font-size: 10px !important; }
     }
     #canvas-wrap.rec-open #status-badge,
     #canvas-wrap.rec-open #scene-legend,
@@ -540,7 +547,7 @@
         <div class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate leading-tight">
           MechFrame <span class="text-amber-400">3D Lab</span>
         </div>
-        <div class="text-[10px] sm:text-xs text-slate-400 truncate leading-tight">Break it in 1 tap. Learn why it works. · 60 Models · v10.2</div>
+        <div class="text-[10px] sm:text-xs text-slate-400 truncate leading-tight">Break it in 1 tap. Learn why it works. · 60 Models · v10.3</div>
       </div>
     </button>
 
@@ -12526,13 +12533,13 @@
       const clockGroup = new THREE.Group();
       clockGroup.visible = false;
       scene.add(clockGroup);
-      const clockKeyLight = new THREE.DirectionalLight(0xffffff, 2.0);
+      const clockKeyLight = new THREE.DirectionalLight(0xffffff, 1.35);
       clockKeyLight.position.set(2.5, 3.0, 6.5);
       clockGroup.add(clockKeyLight);
-      const clockFillLight = new THREE.DirectionalLight(0xe0f2fe, 1.15);
+      const clockFillLight = new THREE.DirectionalLight(0xe0f2fe, 0.75);
       clockFillLight.position.set(-3.5, 1.0, 4.5);
       clockGroup.add(clockFillLight);
-      const clockHemi = new THREE.HemisphereLight(0xffffff, 0x334155, 1.25);
+      const clockHemi = new THREE.HemisphereLight(0xffffff, 0x334155, 0.85);
       clockGroup.add(clockHemi);
 
       const clockPivot = new THREE.Group();
@@ -12668,9 +12675,7 @@
       function startClockDownload() {
         if (clockLoaded) return;
         extGlbLoading.clock = true;
-        const bar = document.getElementById('ext-glb-bar');
-        const msg = document.getElementById('ext-glb-msg');
-        if (msg) msg.textContent = 'Loading Quartz Wall Clock 3D...';
+        updateExtGlbOverlay();
         fetch('./wall_clock.glb').then(res => {
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const total = parseInt(res.headers.get('content-length') || '0', 10);
@@ -12690,8 +12695,7 @@
               got += value.byteLength;
               const pct = total > 0 ? Math.min(98, Math.round((got / total) * 100)) : Math.min(90, 15 + Math.round(got / 25000));
               extGlbPct.clock = pct;
-              if (bar) bar.style.width = pct + '%';
-              if (msg) msg.textContent = `Downloading 3D clock... ${pct}%`;
+              if (state.mode === 'clock') updateExtGlbOverlay();
               return pump();
             });
           }
@@ -12757,6 +12761,9 @@
 
             if (clockGlassMesh) clockHandBaseZ.glass = clockGlassMesh.position.z;
             clockModelRoot = root;
+            clockModelRoot.visible = true;
+            clockPivot.visible = true;
+            clockGroup.visible = (state.mode === 'clock');
             clockPivot.add(root);
             clockLoaded = true;
             extGlbState.clock = true;
@@ -12770,15 +12777,20 @@
               orbit.desiredRadius = 5.9;
             }
             syncUI();
-          }, () => {
+          }, (err) => {
             extGlbLoading.clock = false;
-            if (msg) msg.textContent = 'Could not parse wall_clock.glb — please retry.';
+            extGlbState.clock = false;
+            updateExtGlbOverlay();
+            if (el('ext-glb-title')) el('ext-glb-title').textContent = 'Clock parse failed — tap Load to retry';
+            console.error('Clock GLB parse error:', err);
             syncUI();
           });
-        }).catch(() => {
+        }).catch((err) => {
           extGlbLoading.clock = false;
-          if (msg) msg.textContent = 'Could not load wall_clock.glb — tap Load to retry.';
           extGlbState.clock = false;
+          updateExtGlbOverlay();
+          if (el('ext-glb-title')) el('ext-glb-title').textContent = 'Clock failed to load — tap Load to retry';
+          console.error('Clock GLB fetch error:', err);
           syncUI();
         });
       }
@@ -12982,7 +12994,7 @@
 
       function startLungsDownload() {
         if (lungsLoaded || extGlbLoading.lungs) return;
-        fetchAndParseExtGlb('lungs', './lungs.glb', (gltf) => {
+        fetchGlbWithPct('lungs', './lungs.glb', (gltf) => {
           lungsModelRoot = gltf.scene;
           const box = new THREE.Box3().setFromObject(lungsModelRoot);
           const center = box.getCenter(new THREE.Vector3());
@@ -13081,16 +13093,16 @@
       const porschePivot = new THREE.Group();
       porscheGroup.add(porschePivot);
 
-      const pKey = new THREE.DirectionalLight(0xffffff, 2.35);
+      const pKey = new THREE.DirectionalLight(0xffffff, 1.25);
       pKey.position.set(5, 7.5, 6);
       porscheGroup.add(pKey);
-      const pFrontFill = new THREE.DirectionalLight(0xfff7ed, 1.45);
+      const pFrontFill = new THREE.DirectionalLight(0xfff7ed, 0.65);
       pFrontFill.position.set(-5.5, 3.8, 5);
       porscheGroup.add(pFrontFill);
-      const pRim = new THREE.DirectionalLight(0x7dd3fc, 1.3);
+      const pRim = new THREE.DirectionalLight(0x7dd3fc, 0.78);
       pRim.position.set(-5, 3.5, -5.5);
       porscheGroup.add(pRim);
-      const pFill = new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.35);
+      const pFill = new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 0.72);
       porscheGroup.add(pFill);
 
       // Studio turntable floor ring
@@ -13165,7 +13177,7 @@
       const porscheLightMats = [];
 
       function applyPorscheVisuals() {
-        const sDist = (porscheSplitAmt / 100) * 1.45;
+        const sDist = (porscheSplitAmt / 100) * 0.95;
         porscheParts.forEach(p => {
           p.mesh.position.copy(p.origPos).addScaledVector(p.dir, sDist);
         });
@@ -13184,20 +13196,20 @@
           const mName = (mat.name || '').toLowerCase();
           if (typeof chromeEnvMap !== 'undefined') {
             mat.envMap = chromeEnvMap;
-            mat.envMapIntensity = mName === 'coat' ? 1.55 : 1.4;
+            mat.envMapIntensity = mName === 'coat' ? 0.85 : 0.78;
           }
           if (mName === 'coat') {
-            // Keep clearcoat neutral & glossy instead of muddying the base paint!
+            // Subtle glossy clearcoat sheen (never muddies or washes out base paint!)
             mat.color.setHex(0xffffff);
-            mat.metalness = 0.22;
-            mat.roughness = 0.14;
+            mat.metalness = 0.15;
+            mat.roughness = 0.18;
             mat.transparent = true;
-            mat.opacity = Math.min(0.22, op * 0.22);
+            mat.opacity = Math.min(0.11, op * 0.11);
             mat.depthWrite = false;
           } else {
             mat.color.copy(paintCol);
-            mat.metalness = 0.32;
-            mat.roughness = 0.22;
+            mat.metalness = 0.34;
+            mat.roughness = 0.28;
           }
           mat.needsUpdate = true;
         });
@@ -13242,15 +13254,19 @@
             idx++;
             const mBox = new THREE.Box3().setFromObject(obj);
             const mCtr = new THREE.Vector3(); mBox.getCenter(mCtr);
-            const dir = mCtr.clone().sub(cCtr);
-            if (dir.lengthSq() < 0.001) dir.set(0, 1, 0);
-            dir.normalize();
-            const ang = idx * 2.39996;
-            dir.x += Math.cos(ang) * 0.14;
-            dir.y += 0.28;
-            dir.z += Math.sin(ang) * 0.14;
-            dir.normalize();
-            porscheParts.push({ mesh: obj, origPos: obj.position.clone(), dir });
+            const worldDir = mCtr.clone().sub(cCtr);
+            worldDir.y += 0.32;
+            if (worldDir.lengthSq() < 0.001) worldDir.set(0, 1, 0);
+            worldDir.normalize();
+            // Convert world explosion direction into obj.parent's local space so rotated GLB nodes split cleanly!
+            let localDir = worldDir.clone();
+            if (obj.parent) {
+              const p0 = obj.parent.worldToLocal(mCtr.clone());
+              const p1 = obj.parent.worldToLocal(mCtr.clone().add(worldDir));
+              localDir = p1.sub(p0);
+              if (localDir.lengthSq() < 1e-8) localDir = worldDir.clone();
+            }
+            porscheParts.push({ mesh: obj, origPos: obj.position.clone(), dir: localDir });
 
             const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
             mats.forEach(mat => {
@@ -19162,7 +19178,7 @@
         <div class="min-w-0">
           <div class="text-sm sm:text-base font-black text-emerald-300 truncate leading-tight flex items-center gap-1.5">
             <span>🧪 Your Chemistry Lab</span>
-            <span class="hidden md:inline-block px-1.5 py-0.5 rounded bg-emerald-400/15 border border-emerald-400/40 text-[9px] font-bold text-emerald-200 tracking-wide">OMNI BENCH v10.2</span>
+            <span class="hidden md:inline-block px-1.5 py-0.5 rounded bg-emerald-400/15 border border-emerald-400/40 text-[9px] font-bold text-emerald-200 tracking-wide">OMNI BENCH v10.3</span>
           </div>
           <div class="text-[10px] text-slate-400 truncate leading-tight">Type ANY Acid, Base, Salt, Metal, Gas or Solid → Appears in its Natural Container!</div>
         </div>
