@@ -540,7 +540,7 @@
         <div class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate leading-tight">
           MechFrame <span class="text-amber-400">3D Lab</span>
         </div>
-        <div class="text-[10px] sm:text-xs text-slate-400 truncate leading-tight">Break it in 1 tap. Learn why it works. · 60 Models · v10.0</div>
+        <div class="text-[10px] sm:text-xs text-slate-400 truncate leading-tight">Break it in 1 tap. Learn why it works. · 60 Models · v10.2</div>
       </div>
     </button>
 
@@ -584,7 +584,11 @@
     <button id="btn-back-gallery" type="button" class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap glass border border-amber-400/40 text-amber-300 hover:bg-amber-400/15 transition shrink-0">
       ← All Models
     </button>
-    <span id="nav-current-model" class="px-3 py-1 rounded-full text-xs font-bold text-white bg-white/[0.06] border border-white/10 truncate">Train Wheel 3D</span>
+    <span id="nav-current-model" class="px-3 py-1 rounded-full text-xs font-bold text-white bg-white/[0.06] border border-white/10 truncate flex-1 min-w-0 max-w-xs sm:max-w-md">Train Wheel 3D</span>
+    <div class="flex items-center gap-1 shrink-0 ml-auto">
+      <button id="btn-prev-model" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold glass text-slate-200 hover:text-amber-300 hover:bg-white/10 transition" title="Previous 3D model">‹ Prev</button>
+      <button id="btn-next-model" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold glass text-slate-200 hover:text-amber-300 hover:bg-white/10 transition" title="Next 3D model">Next ›</button>
+    </div>
     <div class="hidden items-center gap-2 overflow-x-auto">
       <button id="tab-train" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap bg-amber-400 text-slate-950 shadow">
         Train Wheel 3D
@@ -2063,19 +2067,19 @@
           if (preset === 'close') { orbit.desiredTheta = 0.10; orbit.desiredPhi = 1.34; orbit.desiredRadius = 4.6; }
         } else if (state.mode === 'clock') {
           orbit.target.set(0, 0.0, 0);
-          if (preset === 'iso')   { orbit.desiredTheta = 0.24; orbit.desiredPhi = 1.48; orbit.desiredRadius = 6.0; }
-          if (preset === 'top')   { orbit.desiredTheta = 0.0;  orbit.desiredPhi = 0.35; orbit.desiredRadius = 6.2; }
-          if (preset === 'close') { orbit.desiredTheta = 0.05; orbit.desiredPhi = 1.54; orbit.desiredRadius = 3.8; }
+          if (preset === 'iso')   { orbit.desiredTheta = 0.18; orbit.desiredPhi = 1.52; orbit.desiredRadius = 6.2; }
+          if (preset === 'top')   { orbit.desiredTheta = 0.0;  orbit.desiredPhi = 0.45; orbit.desiredRadius = 6.6; }
+          if (preset === 'close') { orbit.desiredTheta = 0.04; orbit.desiredPhi = 1.55; orbit.desiredRadius = 3.9; }
         } else if (state.mode === 'lungs') {
           orbit.target.set(0, 0.2, 0);
           if (preset === 'iso')   { orbit.desiredTheta = 0.28; orbit.desiredPhi = 1.44; orbit.desiredRadius = 6.8; }
           if (preset === 'top')   { orbit.desiredTheta = 0.0;  orbit.desiredPhi = 0.22; orbit.desiredRadius = 7.4; }
           if (preset === 'close') { orbit.desiredTheta = 0.14; orbit.desiredPhi = 1.42; orbit.desiredRadius = 4.3; }
         } else if (state.mode === 'porsche') {
-          orbit.target.set(0, 0.35, 0);
-          if (preset === 'iso')   { orbit.desiredTheta = 0.68; orbit.desiredPhi = 1.24; orbit.desiredRadius = 6.9; }
-          if (preset === 'top')   { orbit.desiredTheta = 0.0;  orbit.desiredPhi = 0.18; orbit.desiredRadius = 7.4; }
-          if (preset === 'close') { orbit.desiredTheta = 0.45; orbit.desiredPhi = 1.32; orbit.desiredRadius = 4.2; }
+          orbit.target.set(0, 0.62, 0);
+          if (preset === 'iso')   { orbit.desiredTheta = 0.72; orbit.desiredPhi = 1.26; orbit.desiredRadius = 6.35; }
+          if (preset === 'top')   { orbit.desiredTheta = 0.0;  orbit.desiredPhi = 0.22; orbit.desiredRadius = 7.2; }
+          if (preset === 'close') { orbit.desiredTheta = 0.48; orbit.desiredPhi = 1.32; orbit.desiredRadius = 3.9; }
         } else if (state.mode === 'heart') {
           orbit.target.set(0, 0.05, 0);
           if (preset === 'iso')   { orbit.desiredTheta = 0.28; orbit.desiredPhi = 1.44; orbit.desiredRadius = 6.2; }
@@ -2092,12 +2096,11 @@
           if (preset === 'top')   { orbit.desiredTheta = 0.0;  orbit.desiredPhi = 0.24; orbit.desiredRadius = 6.8; }
           if (preset === 'close') { orbit.desiredTheta = 0.08; orbit.desiredPhi = 1.50; orbit.desiredRadius = 3.8; }
         } else if (state.mode === 'robot') {
-          orbit.target.set(0, 0.1, 0);
-          if (preset === 'iso')   { orbit.desiredTheta = 0.35; orbit.desiredPhi = 1.38; orbit.desiredRadius = 6.6; }
-          if (preset === 'top')   { orbit.desiredTheta = 0.0;  orbit.desiredPhi = 0.24; orbit.desiredRadius = 7.2; }
-          if (preset === 'close') { orbit.desiredTheta = 0.18; orbit.desiredPhi = 1.34; orbit.desiredRadius = 3.9; }
-        }
-        if (state.mode === 'brain') {
+          orbit.target.set(0, 1.85, 0);
+          if (preset === 'iso')   { orbit.desiredTheta = 0.32; orbit.desiredPhi = 1.38; orbit.desiredRadius = 6.7; }
+          if (preset === 'top')   { orbit.desiredTheta = 0.0;  orbit.desiredPhi = 0.26; orbit.desiredRadius = 7.4; }
+          if (preset === 'close') { orbit.desiredTheta = 0.16; orbit.desiredPhi = 1.34; orbit.desiredRadius = 3.8; }
+        } else if (state.mode === 'brain') {
           orbit.target.set(0, 0.0, 0);
           if (preset === 'iso')   { orbit.desiredTheta = 0.65; orbit.desiredPhi = 1.26; orbit.desiredRadius = 6.6; }
           if (preset === 'top')   { orbit.desiredTheta = 0.0;  orbit.desiredPhi = 0.18; orbit.desiredRadius = 6.8; }
@@ -11799,16 +11802,16 @@
               // Studio PBR reflection fix: prevents black metallic surfaces!
               if (typeof chromeEnvMap !== 'undefined') {
                 obj.material.envMap = chromeEnvMap;
-                obj.material.envMapIntensity = 1.65;
+                obj.material.envMapIntensity = 1.3;
               }
               if (typeof obj.material.metalness === 'number') {
-                obj.material.metalness = Math.min(obj.material.metalness, 0.68);
+                obj.material.metalness = Math.min(obj.material.metalness, 0.48);
               }
               if (typeof obj.material.roughness === 'number') {
-                obj.material.roughness = Math.max(obj.material.roughness, 0.30);
+                obj.material.roughness = Math.max(obj.material.roughness, 0.36);
               }
               if (obj.material.color) {
-                obj.material.color.multiplyScalar(1.35);
+                obj.material.color.multiplyScalar(1.12);
               }
               obj.material.transparent = true;
               obj.material.opacity = 1.0;
@@ -12523,6 +12526,14 @@
       const clockGroup = new THREE.Group();
       clockGroup.visible = false;
       scene.add(clockGroup);
+      const clockKeyLight = new THREE.DirectionalLight(0xffffff, 2.0);
+      clockKeyLight.position.set(2.5, 3.0, 6.5);
+      clockGroup.add(clockKeyLight);
+      const clockFillLight = new THREE.DirectionalLight(0xe0f2fe, 1.15);
+      clockFillLight.position.set(-3.5, 1.0, 4.5);
+      clockGroup.add(clockFillLight);
+      const clockHemi = new THREE.HemisphereLight(0xffffff, 0x334155, 1.25);
+      clockGroup.add(clockHemi);
 
       const clockPivot = new THREE.Group();
       clockGroup.add(clockPivot);
@@ -12715,11 +12726,24 @@
                   if (isGlass) clockGlassMesh = obj;
                   if (!seen.has(mat)) {
                     seen.add(mat);
+                    if (typeof chromeEnvMap !== 'undefined') {
+                      mat.envMap = chromeEnvMap;
+                      mat.envMapIntensity = isGlass ? 1.1 : 0.85;
+                    }
+                    if ('transmission' in mat) mat.transmission = 0;
+                    mat.side = THREE.DoubleSide;
                     if (isGlass) {
                       mat.transparent = true;
-                      mat.opacity = 0.16;
+                      mat.opacity = 0.13;
+                      mat.roughness = 0.12;
+                      mat.metalness = 0.08;
                       mat.depthWrite = false;
+                    } else {
+                      // Prevent glTF default metalness=1.0 from darkening dial & wood frame!
+                      if (typeof mat.metalness === 'number') mat.metalness = Math.min(mat.metalness, 0.25);
+                      if (typeof mat.roughness === 'number') mat.roughness = Math.max(mat.roughness, 0.42);
                     }
+                    mat.needsUpdate = true;
                     clockOrigMats.push({
                       mat,
                       isGlass,
@@ -12753,7 +12777,8 @@
           });
         }).catch(() => {
           extGlbLoading.clock = false;
-          if (msg) msg.textContent = 'Could not load wall_clock.glb — upload it to site root.';
+          if (msg) msg.textContent = 'Could not load wall_clock.glb — tap Load to retry.';
+          extGlbState.clock = false;
           syncUI();
         });
       }
@@ -13056,13 +13081,16 @@
       const porschePivot = new THREE.Group();
       porscheGroup.add(porschePivot);
 
-      const pKey = new THREE.DirectionalLight(0xf8fafc, 1.85);
-      pKey.position.set(5, 7, 5);
+      const pKey = new THREE.DirectionalLight(0xffffff, 2.35);
+      pKey.position.set(5, 7.5, 6);
       porscheGroup.add(pKey);
-      const pRim = new THREE.DirectionalLight(0x38bdf8, 1.15);
-      pRim.position.set(-5.5, 3, -5);
+      const pFrontFill = new THREE.DirectionalLight(0xfff7ed, 1.45);
+      pFrontFill.position.set(-5.5, 3.8, 5);
+      porscheGroup.add(pFrontFill);
+      const pRim = new THREE.DirectionalLight(0x7dd3fc, 1.3);
+      pRim.position.set(-5, 3.5, -5.5);
       porscheGroup.add(pRim);
-      const pFill = new THREE.HemisphereLight(0xf1f5f9, 0x0f172a, 1.1);
+      const pFill = new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.35);
       porscheGroup.add(pFill);
 
       // Studio turntable floor ring
@@ -13153,9 +13181,24 @@
         });
         const paintCol = new THREE.Color(porschePaintHex);
         porschePaintMats.forEach(mat => {
-          mat.color.copy(paintCol);
-          mat.metalness = 0.72;
-          mat.roughness = 0.24;
+          const mName = (mat.name || '').toLowerCase();
+          if (typeof chromeEnvMap !== 'undefined') {
+            mat.envMap = chromeEnvMap;
+            mat.envMapIntensity = mName === 'coat' ? 1.55 : 1.4;
+          }
+          if (mName === 'coat') {
+            // Keep clearcoat neutral & glossy instead of muddying the base paint!
+            mat.color.setHex(0xffffff);
+            mat.metalness = 0.22;
+            mat.roughness = 0.14;
+            mat.transparent = true;
+            mat.opacity = Math.min(0.22, op * 0.22);
+            mat.depthWrite = false;
+          } else {
+            mat.color.copy(paintCol);
+            mat.metalness = 0.32;
+            mat.roughness = 0.22;
+          }
           mat.needsUpdate = true;
         });
         porscheLightMats.forEach(mat => {
@@ -13214,6 +13257,16 @@
               if (!mat) return;
               const nm = (mat.name || '').toLowerCase();
               if (nm.includes('glass')) mat.userData.isGlass = true;
+              if (typeof chromeEnvMap !== 'undefined' && !nm.includes('tire') && !nm.includes('black')) {
+                mat.envMap = chromeEnvMap;
+                mat.envMapIntensity = nm.includes('rim') || nm.includes('chrome') ? 1.7 : 1.15;
+              }
+              if (nm.includes('rim') || nm.includes('chrome')) {
+                mat.metalness = 0.78;
+                mat.roughness = 0.24;
+              } else if (typeof mat.metalness === 'number' && !nm.includes('paint')) {
+                mat.metalness = Math.min(mat.metalness, 0.55);
+              }
               if (porscheAllMats.indexOf(mat) === -1) porscheAllMats.push(mat);
               if (nm === 'paint' || nm === 'coat') {
                 if (porschePaintMats.indexOf(mat) === -1) porschePaintMats.push(mat);
@@ -16601,6 +16654,16 @@
       const searchInput = el('search-input');
       const searchResults = el('search-results');
 
+      function stepViewerModel(dir) {
+        if (typeof SEARCH_DEMOS === 'undefined' || !SEARCH_DEMOS.length) return;
+        const idx = SEARCH_DEMOS.findIndex(d => d.id === state.mode);
+        const nextIdx = idx === -1 ? 0 : (idx + dir + SEARCH_DEMOS.length) % SEARCH_DEMOS.length;
+        const target = SEARCH_DEMOS[nextIdx];
+        if (target) openDemoById(target.id);
+      }
+      if (el('btn-prev-model')) el('btn-prev-model').addEventListener('click', () => stepViewerModel(-1));
+      if (el('btn-next-model')) el('btn-next-model').addEventListener('click', () => stepViewerModel(1));
+
       function openDemoById(id) {
         trackUniqueModelView(id);
         state.mode = id;
@@ -19099,7 +19162,7 @@
         <div class="min-w-0">
           <div class="text-sm sm:text-base font-black text-emerald-300 truncate leading-tight flex items-center gap-1.5">
             <span>🧪 Your Chemistry Lab</span>
-            <span class="hidden md:inline-block px-1.5 py-0.5 rounded bg-emerald-400/15 border border-emerald-400/40 text-[9px] font-bold text-emerald-200 tracking-wide">OMNI BENCH v10.0</span>
+            <span class="hidden md:inline-block px-1.5 py-0.5 rounded bg-emerald-400/15 border border-emerald-400/40 text-[9px] font-bold text-emerald-200 tracking-wide">OMNI BENCH v10.2</span>
           </div>
           <div class="text-[10px] text-slate-400 truncate leading-tight">Type ANY Acid, Base, Salt, Metal, Gas or Solid → Appears in its Natural Container!</div>
         </div>
@@ -19317,6 +19380,7 @@
 
     const st = {
       items: {},
+      addOrder: [],
       ph: 7.0, targetPh: 7.0,
       temp: 25.0, targetTemp: 25.0,
       fill: 0.0, targetFill: 0.0,
@@ -19640,6 +19704,40 @@
         col = [241,245,249]; st.precipType = 'blue';
         eq = 'NaCl + AgNO₃ → AgCl↓ (White) + NaNO₃'; rtype = 'PRECIPITATE';
         explain = 'Instant cloudy white Silver Chloride precipitate forms!';
+      } else if (nh3 > 0 && n('hcl') > 0) {
+        steamL = 0.96; fizz = 0.25; temp += 18; col = [241,245,249]; st.gasLabel = 'NH₄Cl';
+        eq = 'NH₃ + HCl → NH₄Cl(s) (Dense White Smoke!)'; rtype = 'SYNTHESIS';
+        explain = 'Ammonia gas reacts with hydrogen chloride forming thick white ammonium chloride smoke!';
+      } else if (n('cao') > 0 && n('water') > 0) {
+        steamL = 0.88; fizz = 0.68; temp += 44; col = [226,232,240]; st.gasLabel = 'STEAM';
+        eq = 'CaO + H₂O → Ca(OH)₂ + Heat (Slaking)'; rtype = 'EXOTHERMIC!';
+        explain = 'Quicklime slakes violently in water, releasing strong heat, steam, and milky alkaline limewater!';
+      } else if (strongAcid > 0 && n('water') > 0 && strongBase === 0) {
+        const firstAcidIdx = st.addOrder.findIndex(k => CHEM_MAP[k] && CHEM_MAP[k].cat === 'ACID' && Math.abs(CHEM_MAP[k].phD) >= 1.5);
+        const firstWaterIdx = st.addOrder.indexOf('water');
+        const waterIntoAcid = firstAcidIdx !== -1 && firstWaterIdx !== -1 && firstWaterIdx > firstAcidIdx;
+        if (waterIntoAcid) {
+          fizz = 1.0; steamL = 1.0; st.sparks = 0.85; temp += Math.min(68, 42 + strongAcid * 14);
+          col = [251, 113, 133]; st.gasLabel = 'SPLASH!';
+          eq = '⚠️ Water → Acid! Violent Exothermic Splash!';
+          rtype = 'HAZARD!';
+          explain = 'NEVER add water to concentrated acid! Water floats on top and flash-boils, violently splashing hot acid outward. Always add Acid to Water slowly!';
+        } else {
+          fizz = 0.26; steamL = 0.36; temp += Math.min(28, 12 + strongAcid * 8);
+          col = [244, 114, 182]; st.gasLabel = 'HEAT';
+          eq = '✅ Acid → Water (Safe Exothermic Dilution)';
+          rtype = 'DILUTION';
+          explain = 'Correct lab order! Adding acid slowly into water lets water safely absorb the heat of hydration while pH drops smoothly.';
+        }
+      } else if (strongBase > 0 && n('water') > 0 && strongAcid === 0) {
+        fizz = 0.34; steamL = 0.44; temp += Math.min(30, 14 + strongBase * 10);
+        col = [129, 140, 248]; st.gasLabel = 'HEAT';
+        eq = 'NaOH/KOH + H₂O → OH⁻(aq) + Heat'; rtype = 'EXOTHERMIC!';
+        explain = 'Strong alkali pellets dissolve exothermically in water, warming the beaker and jumping pH sharply!';
+      } else if (cuso4 > 0 && n('water') > 0) {
+        col = [2, 132, 199]; fizz = 0.14; temp += 4;
+        eq = 'CuSO₄(s) + 5H₂O → Cu²⁺(aq) (Blue Hydrate)'; rtype = 'HYDRATION';
+        explain = 'Copper(II) sulfate crystals dissolve into vibrant sky-blue hydrated Cu²⁺ ions!';
       } else if (anyGas) {
         const gc = CHEM_MAP[anyGas];
         fizz = 0.78; st.gasLabel = gc.f + '↑'; col = gc.rgb.slice();
@@ -19747,6 +19845,7 @@
       const c = CHEM_MAP[id];
       if (!c) return;
       st.items[id] = (st.items[id] || 0) + 1;
+      st.addOrder.push(id);
       st.pourColor = c.rgb.slice();
       st.pourForm = c.form;
       st.pourTimer = 0.65;
@@ -19760,7 +19859,7 @@
     }
 
     function resetBench() {
-      st.items = {}; boilOver = false; st.pourTimer = 0; sloshEnergy = 0.2;
+      st.items = {}; st.addOrder = []; boilOver = false; st.pourTimer = 0; sloshEnergy = 0.2;
       const log = document.getElementById('yl-log');
       if (log) log.innerHTML = '<div class="text-slate-400">• Beaker emptied &amp; dried — ready!</div>';
       evaluate();
