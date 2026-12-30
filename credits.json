@@ -1,0 +1,50 @@
+{
+  "project": "MechFrame 3D Lab",
+  "url": "https://mechframe-lab.github.io/",
+  "updated": "2026-12-30",
+  "note": "Dedicated attribution & licensing registry for third-party libraries, anatomical references, textures, and curriculum sources used in MechFrame 3D Lab.",
+  "assets_and_sources": [
+    {
+      "name": "Three.js (r128)",
+      "category": "3D Rendering Engine",
+      "license": "MIT",
+      "url": "https://threejs.org/",
+      "notes": "Core WebGL rendering engine (currently pinned to r128 for model stability)."
+    },
+    {
+      "name": "NIH Human Reference Atlas (HRA)",
+      "category": "Anatomical Reference Data",
+      "license": "CC BY 4.0",
+      "url": "https://humanatlas.io/",
+      "notes": "Reference basis for interactive 3D human anatomy structures (283 anatomical structures)."
+    },
+    {
+      "name": "Poly Haven",
+      "category": "HDRI / PBR Textures",
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/",
+      "notes": "Public-domain PBR lighting/surface references where used."
+    },
+    {
+      "name": "neshallads",
+      "category": "3D Asset Reference / Attribution",
+      "license": "See original asset listing",
+      "url": "https://sketchfab.com/",
+      "notes": "Credited third-party 3D reference/source listed in MechFrame model credits."
+    },
+    {
+      "name": "Lionsharp",
+      "category": "3D Asset Reference / Attribution",
+      "license": "See original asset listing",
+      "url": "https://sketchfab.com/",
+      "notes": "Credited third-party 3D reference/source listed in MechFrame model credits."
+    },
+    {
+      "name": "OpenStax / Standard Science Curriculum",
+      "category": "Scientific & Educational References",
+      "license": "CC BY 4.0 (OpenStax)",
+      "url": "https://openstax.org/",
+      "notes": "Conceptual explanations, equations, and curriculum alignment across physics, chemistry, biology, and engineering models."
+    }
+  ]
+}
